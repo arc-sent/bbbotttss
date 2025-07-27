@@ -29,10 +29,46 @@ export const regScene = new Scenes.WizardScene<MyContext>('regScene', async (ctx
 
 
     } catch (err) {
-        await ctx.reply('Как вас зовут?');
+        ctx.reply('Перед использованем бота вам необходимо принять условия использования: https://telegra.ph/Polzovatelskoe-soglashenie-i-pravila-polzovaniya-botom-znakomstv-07-27', {
+            reply_markup: {
+                inline_keyboard: [
+                    [
+                        {
+                            text: 'Принять',
+                            callback_data: 'accept'
+                        }
+                    ]
+                ]
+            }
+        }).then((sendMessage) => {
+            ctx.session.sendMessage = sendMessage.message_id;
+        });;
 
-        return ctx.wizard.next();
+        return ctx.wizard.next()
     }
+}, async (ctx) => {
+    if (!ctx.callbackQuery) {
+        await ctx.reply('⚠️ Используйте кнопки.');
+        return
+    }
+
+    if ("data" in ctx.callbackQuery) {
+        const dataCalback = ctx.callbackQuery.data;
+        const result = await editMessage(ctx);
+
+        if (!result) {
+            throw new Error('Ошибка в исправлении сообщения!');
+        }
+
+
+        if (dataCalback === 'accept') {
+            await ctx.reply('Как вас зовут?');
+        }
+    }
+
+
+
+    return ctx.wizard.next();
 }, async (ctx) => {
     if (!ctx.message) {
         ctx.reply('⚠️ Используйте текст. Введите свое имя еще раз');

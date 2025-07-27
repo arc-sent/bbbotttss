@@ -52,6 +52,29 @@ const main = async () => {
   app.use('/advertisement', AdvertisementRouter);
   app.use('/redisSearch', RedisRouter);
 
+  app.get('/usersLimit', async (req, res) => {
+    try {
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = parseInt(req.query.limit as string) || 1000;
+
+      const skip = (page - 1) * limit;
+
+      const users = await prisma.userBot.findMany({
+        skip,
+        take: limit,
+        select: {
+          id: true,
+          premium: true
+        }
+      });
+
+      res.status(200).json({ message: users })
+    } catch (error) {
+      console.error('Ошибка при получении юзеров:', error);
+      res.status(500).json({ message: 'Внутренняя ошибка сервера' });
+    }
+  })
+
 
   app.post('/test', async (req, res) => {
     const resultDeleteChanelsInSearch = await updateTop();

@@ -502,29 +502,28 @@ bot.command('testlocation', async (ctx: any) => {
   return ctx.scene.enter('locationScene')
 });
 
-if (process.env.NODE_ENV === 'production') {
-  const urlNgrok = process.env.URLN
-  const webhookPath = `${urlNgrok}/api/webhook`;
+export async function startBot() {
+  if (process.env.NODE_ENV === 'production') {
+    const urlNgrok = process.env.URLN;
+    const webhookPath = `${urlNgrok}/api/webhook`;
 
-  console.log('worrrk')
+    console.log('Waiting to set webhook...');
 
-  bot.telegram.setWebhook(webhookPath).then(() => {
-    console.log("Webhook set to:", webhookPath);
-  }).then(() => {
-    console.log('Bot started!')
-  })
-    .catch((err) => {
-      console.log('Bot start with error!', err);
-    });
-} else {
-  bot.launch()
-    .then(() => {
-      console.log('Bot started!')
-    })
-    .catch((err) => {
-      console.log('Bot start with error!', err);
-    })
-
+    try {
+      await bot.telegram.setWebhook(webhookPath);
+      console.log("Webhook set to:", webhookPath);
+      console.log('Bot started!');
+    } catch (err) {
+      console.error('Bot start with error!', err);
+    }
+  } else {
+    try {
+      await bot.launch();
+      console.log('Bot started!');
+    } catch (err) {
+      console.error('Bot start with error!', err);
+    }
+  }
 }
 
 // bot.launch()

@@ -13,7 +13,7 @@ import { ChanelsRouter } from './router/chanels.router';
 import { AdvertisementRouter } from './router/advertisement.router';
 import { deleteChanelsInSearch } from './services/check.service';
 import { PrismaClient } from '@prisma/client';
-import bot from '../bot';
+import bot, { startBot } from '../bot';
 import cors from 'cors';
 import { RedisRouter } from './router/search.redis.router';
 
@@ -110,6 +110,7 @@ const main = async () => {
 
   app.listen(port, () => {
     console.log(`Server start in ${port}`);
+    startBot()
   })
 
 

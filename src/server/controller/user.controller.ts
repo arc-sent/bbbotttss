@@ -140,7 +140,8 @@ export class UserController {
                 city: "Москва",
                 lat: 55.7558,
                 lon: 37.6176,
-                gender: body.gender
+                gender: body.gender,
+                photoMiniApp: body.photoMiniApp
             }
 
             try {

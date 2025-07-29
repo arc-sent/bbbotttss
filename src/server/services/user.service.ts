@@ -77,7 +77,6 @@ export class UserService {
 
     async POST(body: User) {
         try {
-
             const findUser = await this.GET(body.id);
 
             if (findUser.status === 200) {

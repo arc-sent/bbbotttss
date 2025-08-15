@@ -165,8 +165,6 @@ ${user.gender ? '👱🏻‍♀️' : '👱🏻'} <b>Имя:</b> ${user.name}
     } catch (err) {
         if (err instanceof Error) {
             console.error('Ошибка в топе:', err.message);
-        } else {
-            console.error('Неизвестная ошибка в топе:', err);
         }
 
         await ctx.reply('⚠️ Что-то пошло не так.\nПопробуйте перезапустить топ и начать сначала.');

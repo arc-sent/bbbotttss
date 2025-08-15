@@ -22,9 +22,6 @@ const testFucntion = async (ctx: MyContext) => {
             throw new Error(JSON.stringify(req.data.message));
         }
 
-        console.log(req.data)
-        console.log()
-
         if (!req.data.message || req.data.message.length === 0) {
             throw new Error('Нет данных от сервера');
         } else if (req.data.status === 201) {
@@ -44,7 +41,7 @@ const testFucntion = async (ctx: MyContext) => {
         if (err instanceof Error) {
             console.error(err.message);
         }
-        await ctx.reply(`${err instanceof Error ? err.message : 'Please, check console'}`);
+        await ctx.reply(`⚠️ Произошла ошибка при получении анкет!`);
         return false
     }
 }
@@ -59,8 +56,6 @@ export const editMessage = async (ctx: any) => {
         );
         return true
     } catch (err) {
-        console.error(err);
-
         return false
     }
 }
@@ -79,7 +74,6 @@ export const editMessageMorGems = async (ctx: any, text: string, markup: any) =>
         );
         return true
     } catch (err) {
-        console.error(err);
         return false
     }
 }
@@ -98,7 +92,6 @@ export const editMessageOnlyText = async (ctx: any, text: string, markup: any) =
         );
         return true
     } catch (err) {
-        console.error(err);
         return false
     }
 }
@@ -108,7 +101,7 @@ export const deleteMssage = async (ctx: any) => {
         await ctx.telegram.deleteMessage(ctx.chat.id, ctx.session.sendMessage);
         return true;
     } catch (err) {
-        console.error('Ошибка при удалении сообщения:', err);
+        console.error('Ошибка при удалении сообщения');
         return false;
     }
 
@@ -198,14 +191,11 @@ ${profile.gender ? '👱🏻‍♀️' : '👱🏻'} <b>Имя:</b> ${profile.na
                 });
 
             } catch (err) {
-                console.error(err);
                 ctx.reply('Возникла ошибка! Попробуйте запустить поиск еще раз.')
             }
         }
 
         const manyAncket = await redis.llen(`viewed-${ctx.from?.id}`);
-
-        console.log('manyAncket', manyAncket);
 
         if (manyAncket >= 100) {
             try {
@@ -213,8 +203,6 @@ ${profile.gender ? '👱🏻‍♀️' : '👱🏻'} <b>Имя:</b> ${profile.na
                 const viewed = await redis.lrange(`viewed-${ctx.from?.id}`, 0, -1);
 
                 const userViewed = viewed.map(item => JSON.parse(item));
-
-                console.log('userViewed', userViewed);
 
                 const viewedMap = userViewed.map((item: any) => {
                     if (item.premium) {
@@ -228,8 +216,6 @@ ${profile.gender ? '👱🏻‍♀️' : '👱🏻'} <b>Имя:</b> ${profile.na
                     }
                 })
 
-                console.log('viewed', viewedMap);
-
                 const req = await axios.put(`${url}/users/${ctx.from?.id}/viewed`, {
                     viewed: viewedMap
                 }, {
@@ -241,13 +227,11 @@ ${profile.gender ? '👱🏻‍♀️' : '👱🏻'} <b>Имя:</b> ${profile.na
                 if (req.status === 400) {
                     throw new Error(`Ошибка при обновлении viewed у юзера: ${JSON.stringify(req.data.message)}`)
                 }
-
-                console.log(req.data)
             } catch (err) {
                 if (err instanceof Error) {
                     console.error(err.message)
                 } else {
-                    console.error(`Неизвестная ошибка при обоввлении viewed` + err);
+                    console.error(`Неизвестная ошибка при обоввлении viewed`);
                 }
 
                 await ctx.reply(
@@ -274,8 +258,6 @@ ${profile.gender ? '👱🏻‍♀️' : '👱🏻'} <b>Имя:</b> ${profile.na
 
             if (Number(likesMax) !== 500) {
                 const randomMessage1 = await randomMessage();
-
-                console.log('randomMessage1', randomMessage1);
 
                 if (randomMessage1?.status === 202) {
                     const message = formatText(randomMessage1?.message || '');
@@ -358,8 +340,6 @@ ${profile.gender ? '👱🏻‍♀️' : '👱🏻'} <b>Имя:</b> ${profile.na
         const url = process.env.URL;
 
         const req = await axios.get(`${url}/users/${id}`);
-
-        console.log(req.data.message);
 
         const message = req.data.message;
 
@@ -450,7 +430,6 @@ ${bottomStats.length ? '———————————————\n' + botto
 
         return ctx.wizard.next()
     } catch (err) {
-        console.error(err);
         return ctx.scene.leave();
     }
 }, async (ctx) => {
@@ -495,8 +474,6 @@ ${bottomStats.length ? '———————————————\n' + botto
                     };
 
                     const result = await editMessage(ctx);
-
-                    console.log('result', result);
 
                     if (!result) {
                         throw new Error('Ошибка в исправлении сообщения!');
@@ -603,8 +580,6 @@ ${bottomStats.length ? '———————————————\n' + botto
                 const message = await redis.hget(`user-interactions-${ctx.from?.id}`, 'message');
                 const messageMax = await redis.hget(`user-interactions-${ctx.from?.id}`, 'messageMax');
 
-                console.log("message" , message , "messageMax" , messageMax);
-
                 if (messageMax == null || message == null) {
                     return
                 }
@@ -621,8 +596,6 @@ ${bottomStats.length ? '———————————————\n' + botto
                 return ctx.scene.enter('ancetSceneGems');
             case 'cancel':
                 const result = await editMessage(ctx);
-
-                console.log('result', result);
 
                 if (!result) {
                     throw new Error('Ошибка в исправлении сообщения!');
@@ -758,7 +731,7 @@ export const ancetSceneMessage = new Scenes.WizardScene<MyContext>('ancetSceneMe
             if (err instanceof Error) {
                 console.error(err.message);
             }
-            ctx.reply(`${err instanceof Error ? err.message : 'Please, check console'}`);
+            await ctx.reply(`⚠️ Произошла ошибка при отправке письма!`);
         }
 
     }
@@ -941,7 +914,7 @@ export const ancetSceneGems = new Scenes.WizardScene<MyContext>('ancetSceneGems'
                 if (err instanceof Error) {
                     console.error('err in scene gems', err.message);
                 } else {
-                    console.error('invalid err in scene gems', err);
+                    console.error('invalid err in scene gems');
                 }
 
                 await ctx.reply('⚠️ Произошла ошибка! Попробуйте еще раз.');
@@ -1005,10 +978,8 @@ const randomMessage = async () => {
 
             const obj = getRandomObject(req.data.message);
 
-            console.log(obj);
             return { message: String(obj.text), status: 202, link: String(obj.link), photo: String(obj.photo) };
         } catch (err) {
-            console.error(err);
             return await randomMessage();
         }
     } else {
@@ -1183,8 +1154,6 @@ export async function handleCommandSearch(ctx: any) {
                     } catch (err) {
                         if (err instanceof Error) {
                             console.error(err.message);
-                        } else {
-                            console.error(err);
                         }
 
                         await ctx.reply('Произошла ошибка при проверке статуса юзера! Перезапустите команду и попробуйте езе раз');
@@ -1193,15 +1162,10 @@ export async function handleCommandSearch(ctx: any) {
                 case '/start':
                     const referralCode = ctx.message.text.split(' ')[1];
 
-                    console.log('referralCode', referralCode);
-
                     if (referralCode !== undefined) {
-                        console.log('work')
                         await redis.set(`ref-${ctx.from.id}`, referralCode)
 
                         const ref = await redis.get(`ref-${ctx.from.id}`)
-
-                        console.log("ref", ref)
                     }
 
                     await ctx.reply(`

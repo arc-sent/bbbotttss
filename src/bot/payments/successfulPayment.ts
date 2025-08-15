@@ -12,8 +12,6 @@ export const successfulPayment = async (ctx: any) => {
 
         const findIdParse = JSON.parse(pay);
 
-        console.log(findIdParse);
-
         if (findIdParse.type === 'PREMIUM') {
             const updatePayment = await axios.put(`${url}/payments/${findIdParse.payload}`, {
                 telegramId: ctx.telegram.token
@@ -60,8 +58,6 @@ export const successfulPayment = async (ctx: any) => {
                 throw new Error(JSON.stringify(updateUserGems.data.messsage));
             }
 
-            console.log('updateUserGems', updateUserGems.data.messsage);
-
             await ctx.reply(`
                 🎉 <b>Поздравляем!</b> Вы успешно приобрели 💠 <b>${findIdParse.count} гемов</b> за звезды!`, {
                 parse_mode: 'HTML'
@@ -75,8 +71,6 @@ export const successfulPayment = async (ctx: any) => {
     } catch (err) {
         if (err instanceof Error) {
             console.error(err.message);
-        } else {
-            console.error('Invalid error', err)
         }
 
         await ctx.reply('Ошибка при подтверждении платежа. Обратитесь в поддержку');

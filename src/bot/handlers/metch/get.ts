@@ -18,7 +18,6 @@ const EditMetchMessage = async (ctx: any) => {
         }
 
         const data = req.data.message[ctx.session.count];
-        console.log('data', req.data.message);
         const fromId = data.fromId;
 
         let username;
@@ -26,7 +25,11 @@ const EditMetchMessage = async (ctx: any) => {
             const userData = await ctx.telegram.getChat(fromId) as any;
             username = userData.username;
         } catch (err) {
-            console.error(err);
+            if (err instanceof Error) {
+                console.error(err.message)
+            } else {
+                console.error("invalid error in metch")
+            }
         }
 
         let keyboard;
@@ -197,7 +200,11 @@ export const getMetch = new Scenes.WizardScene<MyContext>('getMetch', async (ctx
                 const userData = await ctx.telegram.getChat(fromId) as any;
                 username = userData.username;
             } catch (err) {
-                console.error(err);
+                if (err instanceof Error) {
+                    console.error(err.message)
+                } else {
+                    console.error("invalid error in metch")
+                }
             }
 
             if (username === undefined) {
@@ -328,8 +335,6 @@ ${datafindUser.gender ? '👱🏻‍♀️' : '👱🏻'}<b>Имя:</b> ${datafi
     } catch (err) {
         if (err instanceof Error) {
             console.error(err.message);
-        } else {
-            console.error(err)
         }
         await ctx.reply('⚠️ Что-то пошло не так.\nПопробуйте перезапустить метчи.');
 

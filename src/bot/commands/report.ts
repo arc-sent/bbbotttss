@@ -36,19 +36,12 @@ export const ReportScene = new Scenes.WizardScene<MyContext>('reportScene', asyn
 
         const interactions = await redis.hgetall(`user-${ctx.from?.id}`);
 
-        console.log('Выполненно 1');
-        console.log('interactions', interactions);
-
-
-        
         if (interactions.role !== 'admin') {
             await ctx.reply('⛔ У вас недостаточно прав для выполнения этого действия.');
             return ctx.scene.leave();
         }
 
         const llen = await redis.llen(`rep-hash-${ctx.from?.id}`);
-
-        console.log("llen from if", llen);
 
         if (llen === 0) {
             const req = await axios.get(`${url}/report`);
@@ -61,12 +54,10 @@ export const ReportScene = new Scenes.WizardScene<MyContext>('reportScene', asyn
                 return ctx.scene.leave();
             } else {
                 await redis.lpush(`rep-hash-${ctx.from?.id}`, ...req.data?.message);
-                console.log('Выполненно 2')
             }
         }
 
         const tasks = await redis.lrange(`rep-hash-${ctx.from?.id}`, 0, -1);
-        console.log('tasks', tasks);
         const userId = tasks[0];
 
         const req = await axios.get(`${url}/users/${userId}`);
@@ -93,7 +84,7 @@ export const ReportScene = new Scenes.WizardScene<MyContext>('reportScene', asyn
         if (err instanceof Error) {
             console.error(err.message);
         } else {
-            console.error(err)
+            console.error("invalid err in report scene")
         }
         await ctx.reply('Ошибка в создании хеша юзера! Проверьте консоль.');
         return ctx.scene.leave();
@@ -122,7 +113,6 @@ export const ReportScene = new Scenes.WizardScene<MyContext>('reportScene', asyn
 
                     return ctx.scene.enter('reportScene');
                 } catch (err) {
-                    console.error(err);
                     if (err instanceof Error) {
                         console.error(err.message);
                     }

@@ -59,7 +59,6 @@ async function updateUserScore(count: number, id: number) {
 
         return true
     } catch (err) {
-        console.error(err);
         return false
     }
 }
@@ -79,7 +78,6 @@ async function updateCase(caseType: string, action: "increment" | "decrement", i
 
         return true
     } catch (err) {
-        console.error(err);
         return false
     }
 }
@@ -107,7 +105,6 @@ async function byeCase(caseType: string, id: number, price: number) {
 
         return { status: true, message: '🎉 Покупка успешна! Перейдите в меню кейса и откройте его.' };
     } catch (err) {
-        console.error(err);
 
         if (err instanceof Error) {
             return { status: false, message: `${err.message}` };
@@ -255,9 +252,7 @@ export const caseBronzaScene = new Scenes.WizardScene<MyContext>('caseBronzaScen
                 } catch (err) {
                     if (err instanceof Error) {
                         console.error(err.message);
-                    } else {
-                        console.error(err)
-                    }
+                    } 
                     ctx.reply('Возникла ошибка! Попробуй еще раз.')
                 }
                 break
@@ -462,8 +457,6 @@ export const caseEveryDayScene = new Scenes.WizardScene<MyContext>('caseEveryDay
                 } catch (err) {
                     if (err instanceof Error) {
                         console.error(err.message);
-                    } else {
-                        console.error(err)
                     }
                     ctx.reply('Возникла ошибка! Попробуй еще раз.')
                 }
@@ -603,8 +596,6 @@ export const caseSilverScene = new Scenes.WizardScene<MyContext>('caseSilverScen
                 } catch (err) {
                     if (err instanceof Error) {
                         console.error(err.message);
-                    } else {
-                        console.error(err)
                     }
                     ctx.reply('Возникла ошибка! Попробуй еще раз.')
                 }
@@ -744,8 +735,6 @@ export const caseGoldScene = new Scenes.WizardScene<MyContext>('caseGoldScene', 
                 } catch (err) {
                     if (err instanceof Error) {
                         console.error(err.message);
-                    } else {
-                        console.error(err)
                     }
                     ctx.reply('Возникла ошибка! Попробуй еще раз.')
                     return
@@ -886,8 +875,6 @@ export const casePlatinumScene = new Scenes.WizardScene<MyContext>('casePlatinum
                 } catch (err) {
                     if (err instanceof Error) {
                         console.error(err.message);
-                    } else {
-                        console.error(err)
                     }
                     ctx.reply('Возникла ошибка! Попробуй еще раз.')
                 }
@@ -987,8 +974,6 @@ export const caseMysteryScene = new Scenes.WizardScene<MyContext>('caseMysterySc
     if ("data" in ctx.callbackQuery) {
         const dataCalback = ctx.callbackQuery.data;
 
-        console.log('dataCalback', dataCalback);
-
         switch (dataCalback) {
             case 'shop-case':
                 await ctx.scene.enter('caseShopScene')
@@ -1051,14 +1036,11 @@ export const caseMysteryScene = new Scenes.WizardScene<MyContext>('caseMysterySc
                 } catch (err) {
                     if (err instanceof Error) {
                         console.error(err.message);
-                    } else {
-                        console.error(err)
                     }
                     ctx.reply('Возникла ошибка! Попробуй еще раз.')
                 }
                 break
             default:
-                console.warn(`Неизвестный callback: ${dataCalback}`);
                 await ctx.reply('⚠️ Произошла ошибка! Попробуй еще раз.');
                 break;
         }
@@ -1170,7 +1152,7 @@ export const caseShopScene = new Scenes.WizardScene<MyContext>('caseShopScene', 
                 if (ctx.session.shop) {
                     ctx.session.shop = false;
                     ctx.session.exitGems = true;
-                    
+
                     return ctx.scene.enter('shopScene');
                 }
 

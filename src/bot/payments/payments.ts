@@ -16,8 +16,6 @@ export const Payments = async (ctx: any, count: number, day: number) => {
 
         const dataNewPayload = newPayload.data.message;
 
-        console.log("dataNewPayload", dataNewPayload);
-
         await ctx.sendInvoice({
             title: `Покупка премиума на ${day} дней`,
             description: `Оплата премиум-доступа на ${day} дней на сумму ${count} XTR.`,
@@ -35,8 +33,6 @@ export const Payments = async (ctx: any, count: number, day: number) => {
     } catch (err) {
         if (err instanceof Error) {
             console.error(err.message);
-        } else {
-            console.error('Invalid error', err)
         }
 
         await ctx.reply('Ошибка при создании платежа! Попробуйте еще раз');
@@ -58,8 +54,6 @@ export const PaymentsGems = async (ctx: any, count: number, amount: number) => {
 
         const dataNewPayload = newPayload.data.message;
 
-        console.log("dataNewPayload", dataNewPayload);
-
         await ctx.sendInvoice({
             title: `Покупка ${amount} гемов`,
             description: `Оплата ${amount} гемов на сумму ${count} XTR.`,
@@ -79,8 +73,6 @@ export const PaymentsGems = async (ctx: any, count: number, amount: number) => {
     } catch (err) {
         if (err instanceof Error) {
             console.error(err.message);
-        } else {
-            console.error('Invalid error', err)
         }
 
         await ctx.reply('Ошибка при создании платежа! Попробуйте еще раз');

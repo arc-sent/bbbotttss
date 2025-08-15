@@ -113,8 +113,6 @@ export const regScene = new Scenes.WizardScene<MyContext>('regScene', async (ctx
         const dataCalback = ctx.callbackQuery.data;
         const result = await editMessage(ctx);
 
-        console.log('result', result);
-
         if (!result) {
             throw new Error('Ошибка в исправлении сообщения!');
         }
@@ -242,8 +240,6 @@ export const regScene = new Scenes.WizardScene<MyContext>('regScene', async (ctx
         return ctx.wizard.next();
     }
 }, async (ctx) => {
-    console.log('in bbot work next step')
-
     if (ctx.message === undefined) {
         ctx.reply('⚠️ Отправьте свою фотку еще раз.');
         return
@@ -285,10 +281,6 @@ ${ctx.session.gender ? '👱🏻‍♀️' : '👱🏻'} <b>Имя:</b> ${ctx.se
 
     const result = await editMessage(ctx);
 
-    if (!result) {
-        console.log('Ошибка в исправлении сообщения!');
-    }
-
     if ('data' in ctx.callbackQuery) {
         if (ctx.callbackQuery.data === 'again') {
             return ctx.scene.enter('regScene');
@@ -318,8 +310,6 @@ ${ctx.session.gender ? '👱🏻‍♀️' : '👱🏻'} <b>Имя:</b> ${ctx.se
 
                 const ref = await redis.get(`ref-${ctx.from?.id}`);
 
-                console.log('ref', ref);
-
                 if (ref !== null) {
                     try {
                         const url = process.env.URL;
@@ -345,7 +335,7 @@ ${ctx.session.gender ? '👱🏻‍♀️' : '👱🏻'} <b>Имя:</b> ${ctx.se
                         if (err instanceof Error) {
                             console.error(err.message);
                         } else {
-                            console.log(err);
+                            console.log("invalid error in reg (ref)");
                         }
 
                         await ctx.reply(
@@ -361,8 +351,9 @@ ${ctx.session.gender ? '👱🏻‍♀️' : '👱🏻'} <b>Имя:</b> ${ctx.se
             } catch (err) {
                 if (err instanceof Error) {
                     console.error(err.message);
+                } else {
+                    console.error('invalid error in reg')
                 }
-                console.error(err);
                 await ctx.reply('⚠️ Произошла ошибка! Попробуйте еще раз');
                 return
             }

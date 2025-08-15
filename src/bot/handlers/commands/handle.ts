@@ -15,14 +15,9 @@ export async function handleCommand1(ctx: any) {
 
         if (ctx.session.sendMessage) {
             const result = await editMessageFromGetAnket(ctx);
-
-            if (!result) {
-                console.log('Ошибка в исправлении сообщения!');
-            }
         }
 
         if (message.startsWith('/')) {
-            console.log("message");
 
             switch (message) {
                 case '/profile':
@@ -97,8 +92,6 @@ export async function handleCommand1(ctx: any) {
                     } catch (err) {
                         if (err instanceof Error) {
                             console.error(err.message);
-                        } else {
-                            console.error(err);
                         }
 
                         await ctx.reply('Произошла ошибка при проверке статуса юзера! Перезапустите команду и попробуйте езе раз');
@@ -106,17 +99,11 @@ export async function handleCommand1(ctx: any) {
                     }
                 case '/start':
                     const referralCode = ctx.message.text.split(' ')[1];
-
-                    console.log('referralCode', referralCode);
-
-
                 case '/register':
                     return ctx.scene.enter('regScene');
 
                 default:
                     const command = ctx.message.text.split(' ')[0];
-
-                    console.log('command', command);
 
                     if (command === '/start') {
                         const refScene = ctx.message.text.split(' ')[1];
@@ -124,8 +111,6 @@ export async function handleCommand1(ctx: any) {
                         if (refScene === 'profile') {
                             return ctx.scene.enter('profileScene');
                         } else {
-
-                            console.log('work')
                             await redis.set(`ref-${ctx.from.id}`, refScene)
 
                             const ref = await redis.get(`ref-${ctx.from.id}`)

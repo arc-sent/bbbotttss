@@ -49,8 +49,6 @@ export const getLikes = new Scenes.WizardScene<MyContext>("getLikes", async (ctx
 
         const firstProfile = arrPending[0];
 
-        console.log(firstProfile);
-
         const urlGetProfile = `${url}/users/${firstProfile.fromId}`;
 
         const reqProfile = await axios.get(urlGetProfile);
@@ -60,10 +58,8 @@ export const getLikes = new Scenes.WizardScene<MyContext>("getLikes", async (ctx
         }
 
         const findUser = reqProfile.data.message;
-        console.log(findUser);
 
         const userInfo = await ctx.telegram.getChat(findUser.id);
-        console.log(userInfo);
 
         const iconsTop = getTopIcon(findUser.top);
         const formatNumberCoin = formatNumber(findUser.coin);
@@ -139,8 +135,6 @@ ${findUser.gender ? '👱🏻‍♀️' : '👱🏻'} <b>Имя:</b> ${findUser.
     } catch (err) {
         if (err instanceof Error) {
             console.error(err.message);
-        } else {
-            console.error(err)
         }
         await ctx.reply('⚠️ Что-то пошло не так.\nПопробуйте перезапустить лайки.');
     }
@@ -163,7 +157,6 @@ ${findUser.gender ? '👱🏻‍♀️' : '👱🏻'} <b>Имя:</b> ${findUser.
                 }
 
                 const putUrlLike = `${process.env.URL}/match/like/${ctx.session.anket.acketId}`;
-                console.log(putUrlLike);
                 const req = await axios.put(putUrlLike, body);
 
                 if (req.status === 400) {
@@ -171,7 +164,6 @@ ${findUser.gender ? '👱🏻‍♀️' : '👱🏻'} <b>Имя:</b> ${findUser.
                 }
 
                 const pending = await deletePending(ctx.session.anket.idPrisma);
-                console.log(pending)
                 
                 if (!pending) {
                     throw new Error('Ошибка в удалении юзера из массива ожидания');
@@ -196,7 +188,6 @@ ${findUser.gender ? '👱🏻‍♀️' : '👱🏻'} <b>Имя:</b> ${findUser.
         } else if (ctx.callbackQuery.data === "dislike") {
             try {
                 const pending = await deletePending(ctx.session.anket.idPrisma);
-                console.log(pending)
                 if (!pending) {
                     throw new Error('Ошибка в удалении юзера из массива ожидания');
                 }
@@ -224,8 +215,6 @@ const deletePending = async (penId: string) => {
     try {
         const urlDelete = `${process.env.URL}/likes/pending/${penId}`;
 
-        console.log(urlDelete);
-
         const req = await axios.delete(urlDelete);
 
         if (req.status === 400) {
@@ -236,8 +225,6 @@ const deletePending = async (penId: string) => {
     } catch (err) {
         if (err instanceof Error) {
             console.log(err.message);
-        } else {
-            console.log(err)
         }
 
         return false

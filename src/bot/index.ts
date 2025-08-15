@@ -50,7 +50,6 @@ const locationScene = new Scenes.WizardScene<MyContext>('locationScene', async (
     }
 
     if ('location' in ctx.message) {
-      console.log('ctx.message.location', ctx.message.location);
 
       const { latitude, longitude } = ctx.message.location;
       await ctx.reply(`Спасибо! Получена локация:\nШирота: ${latitude}\nДолгота: ${longitude}`);
@@ -64,8 +63,6 @@ const locationScene = new Scenes.WizardScene<MyContext>('locationScene', async (
       if (req.status === 400) {
         throw new Error(JSON.stringify(req.data));
       }
-
-      console.log(req.data);
       const city = req.data.address.city || req.data.address.town || req.data.address.village || req.data.address.municipality || req.data.address.hamlet
 
       await ctx.reply(`Твой город: ${city}`);
@@ -75,8 +72,6 @@ const locationScene = new Scenes.WizardScene<MyContext>('locationScene', async (
   } catch (err) {
     if (err instanceof Error) {
       console.error(err.message);
-    } else {
-      console.error(err);
     }
     await ctx.reply('Произошла ошибка! Чекни консоль.');
   }
@@ -210,7 +205,6 @@ export const checkSubscriptionMiddleware = async (ctx: any) => {
 bot.use(async (ctx, next) => {
   const check = await checkSubscriptionMiddleware(ctx);
 
-  console.log(check);
   if (check) {
     return next()
   } else {
@@ -222,27 +216,14 @@ bot.command('editname', (ctx: any) => {
   ctx.scene.enter('testScene');
 });
 
-bot.on('photo', (ctx) => {
-  const photo = ctx.message?.photo;
-
-  console.log(photo[0].file_id);
-  const fileId = photo[0].file_id;
-
-  ctx.reply(JSON.stringify(fileId));
-})
-
 bot.command('start', async (ctx) => {
   const referralCode = ctx.message.text.split(' ')[1];
 
-  console.log('referralCode', referralCode);
 
   if (referralCode !== undefined) {
-    console.log('work')
     await redis.set(`ref-${ctx.from.id}`, referralCode)
 
     const ref = await redis.get(`ref-${ctx.from.id}`)
-
-    console.log("ref", ref)
   }
 
   await ctx.reply(`
@@ -278,35 +259,6 @@ bot.command('nexySession', async (ctx: any) => {
   } catch (err) {
     if (err instanceof Error) {
       console.error(err.message);
-    } else {
-      console.error(err);
-    }
-
-    await ctx.reply('Произошла ошибка при проверке статуса юзера! Перезапустите команду и попробуйте езе раз');
-  }
-});
-
-bot.command('clearNexySession', async (ctx: any) => {
-  try {
-    const url = process.env.URL;
-
-    const getUser = await axios.get(`${url}/users/${ctx.from?.id}`);
-
-    const user = getUser.data.message;
-
-    if (user.role !== 'admin') {
-      await ctx.reply('⛔ У вас недостаточно прав для выполнения этого действия.');
-      return
-    }
-
-    bot.context.session = {};
-    await ctx.reply('Успешное очищение сессии!');
-    console.log(ctx.session);
-  } catch (err) {
-    if (err instanceof Error) {
-      console.error(err.message);
-    } else {
-      console.error(err);
     }
 
     await ctx.reply('Произошла ошибка при проверке статуса юзера! Перезапустите команду и попробуйте езе раз');
@@ -321,14 +273,10 @@ bot.command('testUsersGet', async (ctx) => {
 
     const user = getUser.data.message;
 
-    console.log(user);
-
     await ctx.reply(JSON.stringify(user[0]));
   } catch (err) {
     if (err instanceof Error) {
       console.error(err.message);
-    } else {
-      console.error(err);
     }
 
     await ctx.reply('Произошла ошибка при проверке получении юзеров!');
@@ -483,7 +431,7 @@ bot.hears('Включить анкету', async (ctx: any) => {
     if (err instanceof Error) {
       console.error(`Ошибка при отключении анкеты: ${err.message}`)
     } else {
-      console.error(`Ошибка при отключении анкеты. Ошибка неизвестная: ${err}`)
+      console.error(`Ошибка при отключении анкеты. Ошибка неизвестная`)
     }
 
     await ctx.reply('Ошибка при включении анкеты! Попробуйте позже.')

@@ -180,7 +180,7 @@ ${user.searchGender ? '👱🏻‍♀️' : '👱🏻'} <b>Пол поиска:<
                     if (err instanceof Error) {
                         console.error(`Ошибка при отключении анкеты: ${err.message}`)
                     } else {
-                        console.error(`Ошибка при отключении анкеты. Ошибка неизвестная: ${err}`)
+                        console.error(`Ошибка при отключении анкеты. Ошибка неизвестная`)
                     }
 
                     await ctx.reply('Ошибка при отключении анкеты! Попробуйте позже.')
@@ -427,11 +427,9 @@ export const editGender = new Scenes.WizardScene<MyContext>('editGender', async 
         }
 
         if (message === 'true' || message === 'false') {
-            console.log('message', message);
             const resultUpdate = await editGenderSearchSave(message, String(ctx.from?.id), false);
 
             if (!resultUpdate.status) {
-                console.error(resultUpdate.message);
                 await ctx.reply('⚠️ Произошла ошибка! Попробуй еще раз');
             }
 
@@ -483,11 +481,9 @@ export const editGenderSearch = new Scenes.WizardScene<MyContext>('editGenderSea
         }
 
         if (message === 'true' || message === 'false') {
-            console.log('message', message);
             const resultUpdate = await editGenderSearchSave(message, String(ctx.from?.id), true);
 
             if (!resultUpdate.status) {
-                console.error(resultUpdate.message);
                 await ctx.reply('⚠️ Произошла ошибка! Попробуйте еще раз');
             }
 
@@ -607,7 +603,6 @@ export const editPhoto = new Scenes.WizardScene<MyContext>('editPhoto', async (c
     if ("photo" in ctx.message) {
         const photo = ctx.message?.photo;
 
-        console.log(photo[0].file_id);
         const fileId = photo[0].file_id
 
         await redis.hset(`user-${ctx.from?.id}`, "photo", fileId);
@@ -693,10 +688,6 @@ export const editPhotoInAnket = new Scenes.WizardScene<MyContext>('editPhotoInAn
 
     if ('data' in ctx.callbackQuery) {
         const result = await editMessageFromGetAnket(ctx);
-
-        if (!result) {
-            console.log('Ошибка в исправлении сообщения!');
-        }
 
         if (ctx.callbackQuery.data === 'again') {
             return ctx.scene.enter('editPhotoInAnket');
@@ -809,8 +800,6 @@ export const editCity = new Scenes.WizardScene<MyContext>('editCity', async (ctx
 
             const city = req.data.address.city || req.data.address.town || req.data.address.village || req.data.address.municipality || req.data.address.hamlet
 
-            console.log("city", city)
-
             if (!city) {
                 await ctx.reply('Возникла ошибка при получении гео! Попробуйте выбрать ближайший населенный пункт или ввести его название.');
                 return
@@ -835,7 +824,7 @@ export const editCity = new Scenes.WizardScene<MyContext>('editCity', async (ctx
         if (err instanceof Error) {
             console.error('Ошибка в изменении города:', err.message)
         } else {
-            console.error('Ошибка в изменении города:', err)
+            console.error('Ошибка в изменении города',)
         }
 
         await ctx.reply('Произошла ошибка! Перезапустите меню изменения и попробуйте еще раз');
@@ -870,8 +859,6 @@ export const editCity = new Scenes.WizardScene<MyContext>('editCity', async (ctx
 
 export const editStatistics = new Scenes.WizardScene<MyContext>('editStatistics', async (ctx) => {
     const userData = await redis.hgetall(`user-${ctx.from?.id}`);
-
-    console.log("userData", userData);
 
     await ctx.reply(`
 📊 <b>Управление статистикой:</b>
@@ -1152,7 +1139,6 @@ export const refreshScene = new Scenes.WizardScene<MyContext>('refreshScene', as
     if ("photo" in ctx.message) {
         const photo = ctx.message?.photo;
 
-        console.log(photo[0].file_id);
         const fileId = photo[0].file_id
 
         await redis.hset(`user-${ctx.from?.id}`, "photo", fileId);
@@ -1210,7 +1196,6 @@ export const refreshScene = new Scenes.WizardScene<MyContext>('refreshScene', as
                 if (err instanceof Error) {
                     console.error(err.message);
                 }
-                console.error(err);
                 ctx.reply(`Error: ${err instanceof Error ? err.message : 'Неизвестная ошибка'}`);
             }
         } else if (ctx.callbackQuery.data === 'again') {
@@ -1352,8 +1337,6 @@ export const premiumSceneProfile = new Scenes.WizardScene<MyContext>('premiumSce
                 } catch (err) {
                     if (err instanceof Error) {
                         console.error(err.message)
-                    } else {
-                        console.error(err)
                     }
 
                     await ctx.reply('Произошла ошибка! Проверьте свой счет.')
@@ -1824,7 +1807,6 @@ const updateStatistics = async (data: BodyStatistics, id: string) => {
 
         return true
     } catch (err) {
-        console.error(err);
         return false
     }
 }
@@ -1878,8 +1860,7 @@ const editGenderSearchSave = async (gender: string, id: string, search: boolean)
             console.error(err.message);
             errMessage = err.message
         } else {
-            console.error(err);
-            errMessage = err
+            errMessage = "неизвестная ошибка"
         }
 
         return { message: errMessage, status: false }
@@ -1888,7 +1869,6 @@ const editGenderSearchSave = async (gender: string, id: string, search: boolean)
 
 export const sendGems = new Scenes.WizardScene<MyContext>('sendGems', async (ctx: any) => {
     if (ctx.session.exitGems) {
-        console.log("work");
         ctx.wizard.selectStep(1);
         return ctx.wizard.steps[1](ctx);
     }
@@ -1901,7 +1881,6 @@ export const sendGems = new Scenes.WizardScene<MyContext>('sendGems', async (ctx
 
     return ctx.wizard.next();
 }, async (ctx) => {
-    console.log('nextWizard');
 
     if (ctx.session.exitGems) {
 
@@ -2070,8 +2049,6 @@ ${user.gender ? '👱🏻‍♀️' : '👱🏻'} <b>Имя:</b> ${user.name}
                             } catch (err) {
                                 if (err instanceof Error) {
                                     console.error(err.message);
-                                } else {
-                                    console.error(err);
                                 }
 
                                 await ctx.reply('Произошла ошибка при проверке статуса юзера! Перезапустите команду и попробуйте езе раз');
@@ -2277,7 +2254,7 @@ ${user.gender ? '👱🏻‍♀️' : '👱🏻'} <b>Имя:</b> ${user.name}
                     if (err instanceof Error) {
                         console.error('Ошибка при отправке гемов' + err.message)
                     } else {
-                        console.error('Неизвестная ошибка при отправке гемов' + err)
+                        console.error('Неизвестная ошибка при отправке гемов')
                     }
                 }
 
@@ -2287,7 +2264,7 @@ ${user.gender ? '👱🏻‍♀️' : '👱🏻'} <b>Имя:</b> ${user.name}
                 if (err instanceof Error) {
                     console.error('Ошибка при отправке гемов' + err.message)
                 } else {
-                    console.error('Неизвестная ошибка при отправке гемов' + err)
+                    console.error('Неизвестная ошибка при отправке гемов')
                 }
 
                 await ctx.reply('⚠️ Произошла ошибка! Попробуйте еще раз')
@@ -2371,7 +2348,6 @@ export const sendGemsCustom = new Scenes.WizardScene<MyContext>('sendGemsCustom'
                     );
 
                     if (reqCoin.status === 401) {
-                        console.log(reqCoin.data.message)
                         await ctx.reply(
                             '🚫 <b>Недостаточно гемов!</b>\n\n' +
                             'Попробуйте перевести меньшее количество.',
@@ -2408,7 +2384,7 @@ export const sendGemsCustom = new Scenes.WizardScene<MyContext>('sendGemsCustom'
                         if (err instanceof Error) {
                             console.error('Ошибка при отправке гемов' + err.message)
                         } else {
-                            console.error('Неизвестная ошибка при отправке гемов' + err)
+                            console.error('Неизвестная ошибка при отправке гемов')
                         }
                     }
 
@@ -2417,7 +2393,7 @@ export const sendGemsCustom = new Scenes.WizardScene<MyContext>('sendGemsCustom'
                     if (err instanceof Error) {
                         console.error('Ошибка при отправке гемов' + err.message)
                     } else {
-                        console.error('Неизвестная ошибка при отправке гемов' + err)
+                        console.error('Неизвестная ошибка при отправке гемов')
                     }
 
                     await ctx.reply('⚠️ Произошла ошибка! Попробуйте еще раз');
@@ -2494,7 +2470,6 @@ export const sendGemsCustom = new Scenes.WizardScene<MyContext>('sendGemsCustom'
             const result2 = await sendGemsFuction(value, ctx);
 
             if (!result2.status) {
-                console.error(result2?.message);
                 return
             }
 
@@ -2546,7 +2521,7 @@ const sendGemsFuction = async (value: number, ctx: any) => {
             if (err instanceof Error) {
                 console.error('Ошибка при отправке гемов' + err.message)
             } else {
-                console.error('Неизвестная ошибка при отправке гемов' + err)
+                console.error('Неизвестная ошибка при отправке гемов')
             }
         }
 
@@ -2557,7 +2532,6 @@ const sendGemsFuction = async (value: number, ctx: any) => {
         if (err instanceof Error) {
             errMessage = err.message
         } else {
-            console.error(err);
             errMessage = 'Неизвестная ошибка '
         }
 

@@ -26,7 +26,7 @@ export const checkoutQuery = async (ctx: any) => {
         if (err instanceof Error) {
             console.error(err.message);
         } else {
-            console.error('Invalid error', err)
+            console.error('Invalid error in checkout')
         }
 
         await ctx.answerPreCheckoutQuery(false, 'Ошибка при проверке платежа. Попробуйте еще раз');

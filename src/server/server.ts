@@ -15,13 +15,11 @@ import { deleteChanelsInSearch } from './services/check.service';
 import { PrismaClient } from '@prisma/client';
 import bot, { startBot } from '../bot';
 import cors from 'cors';
-import { RedisRouter } from './router/search.redis.router';
-
-dotenv.config();
+import { RedisRouter } from './router/search.redis.router'; 1
+import prisma from './prisma';
 
 const port = process.env.PORT || 1000;
 export const redis = new Redis(process.env.URL_REDIS || '');
-const prisma = new PrismaClient();
 
 const main = async () => {
   const app = express();

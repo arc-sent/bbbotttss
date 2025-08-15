@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import prisma from "../prisma";
 
 interface Body {
     amountStar: number,
@@ -10,7 +10,7 @@ interface Body {
 export class PaymentsService {
     private prisma
     constructor() {
-        this.prisma = new PrismaClient();
+        this.prisma = prisma;
     }
 
     async POST(id: string, body: Body) {

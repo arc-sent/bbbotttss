@@ -1,10 +1,9 @@
-import { PrismaClient } from "@prisma/client";
+import prisma from "../prisma";
 import { redis } from "../server";
 
 export const checkPremium = async () => {
     try {
         const now = new Date();
-        const prisma = new PrismaClient();
 
         console.log(now);
 
@@ -71,8 +70,6 @@ export async function deleteUserInteractions() {
 }
 
 export async function addCaseEveryDayField() {
-    const prisma = new PrismaClient();
-
     try {
         await prisma.userBot.updateMany({
             data: {
@@ -91,8 +88,6 @@ export async function addCaseEveryDayField() {
 }
 
 export async function updateTop() {
-    const prisma = new PrismaClient();
-
     try {
 
         await prisma.$executeRaw`
@@ -158,7 +153,6 @@ export async function updateTop() {
 export async function deleteChanelsInSearch() {
     try {
         const now = new Date();
-        const prisma = new PrismaClient();
 
         const deletedChannels = await prisma.advertisement.deleteMany({
             where: {
@@ -202,8 +196,6 @@ export const deleteSearchRedis = async () => {
 }
 
 export const searchViewed = async () => {
-    const prisma = new PrismaClient();
-
     try {
         await prisma.viewedProfile.deleteMany();
         return { message: '✅ Удаление Viewed успешно!' }

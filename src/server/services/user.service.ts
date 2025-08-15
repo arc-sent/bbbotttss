@@ -1,12 +1,13 @@
 import { PrismaClient } from "@prisma/client";
 import { User, UserPATH, PremiumUser, BodyStatistics, BodyGems, BodyCase } from "../interfaces/user.interface";
 import axios from "axios";
+import prisma from "../prisma";
 
 export class UserService {
     private prisma;
 
     constructor() {
-        this.prisma = new PrismaClient();
+        this.prisma = prisma;
     }
 
     async GET(id: string) {

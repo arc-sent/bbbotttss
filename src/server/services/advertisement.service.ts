@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import prisma from "../prisma";
 
 interface BodyAdvertisement {
     text: string,
@@ -11,7 +11,7 @@ export class AdvertisementService {
     private prisma;
 
     constructor() {
-        this.prisma = new PrismaClient();
+        this.prisma = prisma;
     }
 
     async POST(body: BodyAdvertisement) {

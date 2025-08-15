@@ -1,10 +1,10 @@
-import { PrismaClient } from "@prisma/client";
+import prisma from "../prisma";
 
 export class ChanelsService {
     private prisma;
 
     constructor() {
-        this.prisma = new PrismaClient()
+        this.prisma = prisma;
     }
 
     async GET() {

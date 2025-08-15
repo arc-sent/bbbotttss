@@ -1,10 +1,10 @@
-import { PrismaClient } from "@prisma/client";
+import prisma from "../prisma";
 import { BodyLike } from "../interfaces/metch.interface";
 
 export class MatchServiceReal {
     private prisma;
     constructor() {
-        this.prisma = new PrismaClient()
+        this.prisma = prisma;
     }
 
     async GET(id: string) {

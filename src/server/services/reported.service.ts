@@ -1,6 +1,6 @@
-import { PrismaClient } from "@prisma/client";
 import axios from 'axios';
 import { redis } from "../server";
+import prisma from "../prisma";
 
 interface BodyAdvertisement {
     text: string,
@@ -17,7 +17,7 @@ export class ReportedService {
     private redis;
 
     constructor() {
-        this.prisma = new PrismaClient();
+        this.prisma = prisma;
         this.redis = redis
     }
 

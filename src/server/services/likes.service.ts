@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client"
+import prisma from "../prisma";
 import axios from "axios";
 import dotenv from 'dotenv';
 
@@ -8,7 +8,7 @@ export class LikeService {
     private prisma;
 
     constructor() {
-        this.prisma = new PrismaClient();
+        this.prisma = prisma;
     }
 
     async GET(id: string) {

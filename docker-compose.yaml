@@ -1,3 +1,5 @@
+version: '3.9'
+
 services:
   db:
     image: postgis/postgis:17-3.5
@@ -7,20 +9,20 @@ services:
       POSTGRES_PASSWORD: "123456"
       POSTGRES_USER: "postgres"
       POSTGRES_DB: "botDatabase"
-    ports:
-      - "5432:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
+    networks:
+      - backend
 
   redis:
     image: redis:latest
     container_name: redis-container
     restart: always
-    ports:
-      - "6379:6379"
     command: redis-server --save 20 1 --loglevel warning
     volumes:
       - redis-data:/data
+    networks:
+      - backend
 
   server:
     build:
@@ -30,14 +32,13 @@ services:
     env_file:
       - .env
     ports:
-      - "3000:3000"
+      - "3000:3000"  # публичный порт для внешнего доступа
     depends_on:
       - db
       - redis
     restart: always
-    dns:
-      - 8.8.8.8
-      - 1.1.1.1
+    networks:
+      - backend
 
   frontend:
     build:
@@ -47,11 +48,17 @@ services:
     env_file:
       - .env
     ports:
-      - "4173:4173"
+      - "4173:4173"  # публичный порт для внешнего доступа
     depends_on:
-      - db
-      - redis
+      - server
     restart: always
+    networks:
+      - backend
+
 volumes:
   db-data:
   redis-data:
+
+networks:
+  backend:
+    driver: bridge

@@ -28,6 +28,10 @@ export class StrickService {
 
                 if (yesterday.toDateString() === today.toDateString()) {
                     newStreak = user.strick + 1;
+
+                    if (newStreak > 100) {
+                        newStreak = 1;
+                    }
                 }
             }
 

@@ -7,7 +7,7 @@ import { MatchRealRouter } from './router/match.real.router';
 import { ReportedRouter } from './router/reported.router';
 import Redis from 'ioredis';
 import { PaymentsRouter } from './router/payments.router';
-import { addCaseEveryDayField, checkPremium, deleteSearchRedis, deleteUserInteractions, searchViewed, updateTop } from './services/check.service';
+import { checkPremium, deleteSearchRedis, deleteUserInteractions, searchViewed, updateTop } from './services/check.service';
 import cron from 'node-cron';
 import { ChanelsRouter } from './router/chanels.router';
 import { AdvertisementRouter } from './router/advertisement.router';
@@ -17,6 +17,7 @@ import bot, { startBot } from '../bot';
 import cors from 'cors';
 import { RedisRouter } from './router/search.redis.router'; 1
 import prisma from './prisma';
+import { StrickRouter } from './router/strick.router';
 
 const port = process.env.PORT || 1000;
 export const redis = new Redis(process.env.URL_REDIS || '');
@@ -36,7 +37,6 @@ const main = async () => {
     res.status(200).json({ message: 'sucsesful get request' })
   });
 
-
   app.use(bot.webhookCallback('/webhook'))
 
   app.use('/users', UserRouter);
@@ -49,6 +49,7 @@ const main = async () => {
   app.use('/chanels', ChanelsRouter);
   app.use('/advertisement', AdvertisementRouter);
   app.use('/redisSearch', RedisRouter);
+  app.use('/strick', StrickRouter)
 
   app.get('/usersLimit', async (req, res) => {
     try {
@@ -85,9 +86,6 @@ const main = async () => {
 
     const resultPremium = await checkPremium();
     console.log(resultPremium.message);
-
-    const resultCaseEveryDayField = await addCaseEveryDayField();
-    console.log(resultCaseEveryDayField.message);
 
     const resultUpdateTop = await updateTop();
     console.log(resultUpdateTop.message);

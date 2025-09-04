@@ -69,24 +69,6 @@ export async function deleteUserInteractions() {
     }
 }
 
-export async function addCaseEveryDayField() {
-    try {
-        await prisma.userBot.updateMany({
-            data: {
-                caseEveryDay: 1,
-            },
-        });
-        return { message: '✅ Проверка прошла успешно' }
-    } catch (err) {
-        if (err instanceof Error) {
-            return { message: `❌ Ошибка при добавлении каждожневного кейса: ${err.message}` }
-
-        }
-
-        return { message: `❌ Ошибка при добавлении каждожневного кейса: ${err}` }
-    }
-}
-
 export async function updateTop() {
     try {
 

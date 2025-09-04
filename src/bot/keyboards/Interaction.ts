@@ -103,6 +103,12 @@ export const buttonEditDelete = {
             ],
             [
                 {
+                    text: '🎁 Награда',
+                    callback_data: 'reward'
+                }
+            ],
+            [
+                {
                     text: '⛔️ Выключить анкету',
                     callback_data: 'unplug'
                 }

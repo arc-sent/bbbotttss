@@ -206,18 +206,89 @@ export class UserService {
         }
     }
 
+    // async PREMIUM(body: PremiumUser, id: string) {
+    //     try {
+    //         let updateUser;
+
+    //         if (!body.premium) {
+    //             updateUser = await this.prisma.userBot.update({
+    //                 where: { id: id }, data: {
+    //                     premium: false,
+    //                     premiumTime: null
+    //                 }
+    //             });
+    //         } else {
+    //             const currentTime = new Date();
+
+    //             const userPremium = await this.prisma.userBot.findFirst({
+    //                 where: { id: id },
+    //                 select: {
+    //                     premium: true,
+    //                     premiumTime: true
+    //                 }
+    //             });
+
+    //             if (!userPremium) {
+    //                 throw new Error('Ошибка в получении юзера при подветрежнии премиумма')
+    //             }
+
+    //             if (body.days == undefined) {
+    //                 throw new Error('Ошибка в получении дней для создания премиума');
+    //             }
+
+    //             let expiryTime;
+
+    //             if (userPremium.premium) {
+    //                 if (userPremium.premiumTime) {
+    //                     expiryTime = new Date(userPremium.premiumTime.getTime() + body.days * 24 * 60 * 60 * 1000);
+    //                 } else {
+    //                     expiryTime = new Date(
+    //                         Date.now() + body.days * 24 * 60 * 60 * 1000
+    //                     );
+    //                 }
+
+    //             } else {
+    //                 expiryTime = new Date(currentTime.getTime() + body.days * 24 * 60 * 60 * 1000);
+    //             }
+
+    //             updateUser = await this.prisma.userBot.update({
+    //                 where: { id: id }, data: {
+    //                     premium: true,
+    //                     premiumTime: expiryTime
+    //                 }
+    //             });
+    //         }
+
+    //         if (!updateUser) {
+    //             throw new Error('Ошибка в обновлении статуса премиума у юзера');
+    //         }
+
+    //         return { message: updateUser, status: 200 }
+    //     } catch (err) {
+    //         if (err instanceof Error) {
+    //             return { message: `Error: ${err.message}`, status: 400 }
+    //         } else {
+    //             return { message: `Invalid Error: ${err}`, status: 400 }
+    //         }
+    //     }
+    // }
+
     async PREMIUM(body: PremiumUser, id: string) {
         try {
             let updateUser;
 
             if (!body.premium) {
                 updateUser = await this.prisma.userBot.update({
-                    where: { id: id }, data: {
-                        premium: false
+                    where: { id: id },
+                    data: {
+                        premium: false,
+                        premiumTime: null
                     }
                 });
             } else {
-                const currentTime = new Date();
+                if (!body.days || body.days <= 0) {
+                    throw new Error('Некорректное количество дней для премиума');
+                }
 
                 const userPremium = await this.prisma.userBot.findFirst({
                     where: { id: id },
@@ -228,29 +299,19 @@ export class UserService {
                 });
 
                 if (!userPremium) {
-                    throw new Error('Ошибка в получении юзера при подветрежнии премиумма')
+                    throw new Error('Ошибка при получении данных пользователя');
                 }
 
-                if (body.days == undefined) {
-                    throw new Error('Ошибка в получении дней для создания премиума');
-                }
-                let expiryTime;
-                if (userPremium.premium) {
-                    if (userPremium.premiumTime) {
-                        expiryTime = new Date(userPremium.premiumTime.getTime() + body.days * 24 * 60 * 60 * 1000);
-                    } else {
-                        expiryTime = new Date(
-                            Date.now() + body.days * 24 * 60 * 60 * 1000
-                        );
-                    }
+                const now = new Date();
+                const baseDate = userPremium.premium && userPremium.premiumTime && userPremium.premiumTime > now
+                    ? new Date(userPremium.premiumTime)
+                    : now;
 
-
-                } else {
-                    expiryTime = new Date(currentTime.getTime() + body.days * 24 * 60 * 60 * 1000);
-                }
+                const expiryTime = new Date(baseDate.getTime() + body.days * 24 * 60 * 60 * 1000);
 
                 updateUser = await this.prisma.userBot.update({
-                    where: { id: id }, data: {
+                    where: { id: id },
+                    data: {
                         premium: true,
                         premiumTime: expiryTime
                     }
@@ -258,18 +319,19 @@ export class UserService {
             }
 
             if (!updateUser) {
-                throw new Error('Ошибка в обновлении статуса премиума у юзера');
+                throw new Error('Ошибка при обновлении статуса премиума у пользователя');
             }
 
-            return { message: updateUser, status: 200 }
+            return { message: updateUser, status: 200 };
         } catch (err) {
             if (err instanceof Error) {
-                return { message: `Error: ${err.message}`, status: 400 }
+                return { message: `Error: ${err.message}`, status: 400 };
             } else {
-                return { message: `Invalid Error: ${err}`, status: 400 }
+                return { message: `Invalid Error: ${err}`, status: 400 };
             }
         }
     }
+
 
     async STATISTICS(id: string, body: BodyStatistics) {
         let updateStatistics;

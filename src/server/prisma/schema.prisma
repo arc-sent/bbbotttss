@@ -59,6 +59,8 @@ model UserBot {
   shutdown Boolean @default(false)
   viewed ViewedProfile[]
   photoMiniApp String @default("")
+  strick Int @default(0)
+  lastVisit DateTime @default(now())
 }
 
 model Payments {
@@ -113,4 +115,10 @@ model ViewedProfile {
   user        UserBot  @relation(fields: [userId], references: [id])
 }
 
-
+model Reward {
+  id        Int     @id @default(autoincrement())
+  day       Int     
+  type      String
+  coins     Int
+  item      String
+}

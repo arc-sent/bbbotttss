@@ -71,17 +71,6 @@ ${user.gender ? '👱🏻‍♀️' : '👱🏻'} <b>Имя:</b> ${user.name}
             }
         }
 
-        // await ctx.telegram.editMessageCaption(
-        //     ctx.chat.id,
-        //     ctx.session.sendMessage,
-        //     undefined,
-        //     profileMessage,
-        //     {
-        //         parse_mode: "HTML",
-        //         ...keyboard
-        //     }
-        // );
-
         await ctx.telegram.editMessageMedia(
             ctx.chat.id,
             ctx.session.sendMessage,

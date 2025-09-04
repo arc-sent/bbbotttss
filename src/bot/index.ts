@@ -2,7 +2,7 @@ import cron from 'node-cron';
 import { CHANNELS, MyContext } from "./interfaces/state";
 import { Scenes, Telegraf, session, Context } from "telegraf";
 import dotenv from 'dotenv';
-import { profileScene, editScene, editName, editDescription, editPhoto, refreshScene, editAge, editCity, editMinMax, premiumSceneProfile, editStatistics, caseScene, referalScene, shopScene, gemsShop, editGender, editGenderSearch, sendGems, sendGemsCustom, editPhotoInAnket, miniAppScene } from './handlers/profile/get';
+import { profileScene, editScene, editName, editDescription, editPhoto, refreshScene, editAge, editCity, editMinMax, premiumSceneProfile, editStatistics, caseScene, referalScene, shopScene, gemsShop, editGender, editGenderSearch, sendGems, sendGemsCustom, editPhotoInAnket, miniAppScene, rewardScenes, IntroductionRewardScenes } from './handlers/profile/get';
 import { ancetReport, ancetScene, ancetSceneGems, ancetSceneMessage } from './handlers/search/getAnket';
 import { getLikes } from "./handlers/likes/getLikes";
 import { getMetch } from "./handlers/metch/get";
@@ -134,6 +134,8 @@ stage.register(sendGems);
 stage.register(sendGemsCustom);
 stage.register(editPhotoInAnket);
 stage.register(miniAppScene);
+stage.register(rewardScenes);
+stage.register(IntroductionRewardScenes);
 
 const updateMessage = async (ctx: any) => {
   if (ctx.session.sendMessage) {

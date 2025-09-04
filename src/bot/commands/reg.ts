@@ -17,7 +17,7 @@ export const regScene = new Scenes.WizardScene<MyContext>('regScene', async (ctx
             const findUser = reqGet.data.message;
 
             if (findUser.banned) {
-                ctx.reply('Вы не можете пользоваться ботом! У вас имеется бан');
+                await ctx.reply('Вы не можете пользоваться ботом! У вас имеется бан');
 
                 return ctx.scene.leave();
             }
@@ -29,7 +29,7 @@ export const regScene = new Scenes.WizardScene<MyContext>('regScene', async (ctx
 
 
     } catch (err) {
-        ctx.reply('Перед использованем бота вам необходимо принять условия использования: https://telegra.ph/Polzovatelskoe-soglashenie-i-pravila-polzovaniya-botom-znakomstv-07-27', {
+        await ctx.reply('Перед использованем бота вам необходимо принять условия использования: https://telegra.ph/Polzovatelskoe-soglashenie-i-pravila-polzovaniya-botom-znakomstv-07-27', {
             reply_markup: {
                 inline_keyboard: [
                     [
@@ -66,12 +66,10 @@ export const regScene = new Scenes.WizardScene<MyContext>('regScene', async (ctx
         }
     }
 
-
-
     return ctx.wizard.next();
 }, async (ctx) => {
     if (!ctx.message) {
-        ctx.reply('⚠️ Используйте текст. Введите свое имя еще раз');
+        await ctx.reply('⚠️ Используйте текст. Введите свое имя еще раз');
         return
     }
 

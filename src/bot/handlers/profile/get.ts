@@ -1,4 +1,4 @@
-import { editMessageMorGems, editMessageOnlyText } from './../search/getAnket';
+import { deleteMssage, editMessageMorGems, editMessageOnlyText } from './../search/getAnket';
 import { BodyStatistics, MyContext } from './../../interfaces/state';
 import { buttonSaveAgain, EditButtons, buttonNav, interactionButtonEdit, buttonsPremium, buttonsGems, buttonNavProfile } from './../../keyboards/Interaction';
 import axios from "axios";
@@ -189,6 +189,14 @@ ${user.searchGender ? '👱🏻‍♀️' : '👱🏻'} <b>Пол поиска:<
                 return ctx.scene.leave();
             case 'mini_app':
                 return ctx.scene.enter('miniAppScene');
+            case 'reward':
+                const result = await deleteMssage(ctx);
+
+                if (!result) {
+                    console.log('Ошибка в исправлении сообщения!');
+                }
+
+                return ctx.scene.enter('IntroductionRewardScenes')
             default:
                 await ctx.reply('⚠️ Используйте кнопки!');
                 return;
@@ -284,7 +292,440 @@ export const miniAppScene = new Scenes.WizardScene<MyContext>('miniAppScene', as
     }
 });
 
+export const IntroductionRewardScenes = new Scenes.WizardScene<MyContext>(
+    'IntroductionRewardScenes',
+    async (ctx) => {
+        const url = process.env.URL;
 
+        const getUser = await axios.get(`${url}/users/${ctx.from?.id}`, {
+            validateStatus: () => true
+        });
+
+        if (getUser.status === 400) {
+            await ctx.reply('⚠️ <b>Пользователь не найден!</b>\nПопробуйте позже.', {
+                parse_mode: 'HTML',
+                reply_markup: {
+                    inline_keyboard: [
+                        [
+                            {
+                                text: '🚪 Выйти',
+                                callback_data: 'exit'
+                            }
+                        ]
+                    ]
+                }
+            }).then((sendMessage) => {
+                ctx.session.sendMessage = sendMessage.message_id;
+            });
+
+            return ctx.wizard.next()
+        }
+
+        const data = getUser.data.message
+
+        await ctx.reply(
+            `🎁 <b>Ежедневная награда!</b>\n\n` +
+            `🔥 <b>Ваш текущий стрик:</b> ${data.strick} день\n\n` +
+            `Каждый день заходите в бот и получайте ценные бонусы!\n` +
+            `Вы можете посмотреть, какие награды доступны или забрать свою ежедневную награду! 🎉`,
+            {
+                parse_mode: 'HTML',
+                reply_markup: {
+                    inline_keyboard: [
+                        [
+                            {
+                                text: '📜 Посмотреть награды',
+                                callback_data: 'show_rewards'
+                            }
+                        ],
+                        [
+                            {
+                                text: '🎁 Забрать награду',
+                                callback_data: 'claim_reward'
+                            }
+                        ]
+                    ]
+                }
+            }
+        ).then((sendMessage) => {
+            ctx.session.sendMessage = sendMessage.message_id;
+        });
+
+        return ctx.wizard.next();
+    },
+    async (ctx) => {
+        if (!ctx.callbackQuery) {
+            if (ctx.message !== undefined) {
+                if ('text' in ctx.message) {
+                    await handleCommand1(ctx);
+                }
+            }
+            return
+        }
+
+        if ("data" in ctx.callbackQuery) {
+            const message = ctx.callbackQuery.data;
+
+            const result = await deleteMssage(ctx);
+
+            if (!result) {
+                console.log('Ошибка в исправлении сообщения!');
+            }
+
+            if (message === "show_rewards") {
+                ctx.session.rewardCount = 1;
+                return ctx.scene.enter('rewardScenes')
+            } else if (message === 'claim_reward') {
+                const url = process.env.URL;
+                const req = await axios.post(`${url}/strick/${ctx.from?.id}`, {
+
+                }, {
+                    validateStatus: () => true
+                });
+
+                if (req.status === 404) {
+                    await ctx.reply('⚠️ <b>Пользователь или награда не найдены!</b>\nПопробуйте позже.', {
+                        parse_mode: 'HTML',
+                        reply_markup: {
+                            inline_keyboard: [
+                                [
+                                    {
+                                        text: '🚪 Выйти',
+                                        callback_data: 'exit'
+                                    }
+                                ]
+                            ]
+                        }
+                    }).then((sendMessage) => {
+                        ctx.session.sendMessage = sendMessage.message_id;
+                    });
+
+                    return ctx.wizard.next()
+                } else if (req.status === 409) {
+                    await ctx.reply(
+                        '⏳ <b>Награда уже получена сегодня!</b>\nЗайдите завтра, чтобы получить новую награду и продолжить ваш стрик.',
+                        {
+                            parse_mode: 'HTML',
+                            reply_markup: {
+                                inline_keyboard: [
+                                    [
+                                        {
+                                            text: '🚪 Выйти',
+                                            callback_data: 'exit'
+                                        }
+                                    ]
+                                ]
+                            }
+                        }
+                    ).then((sendMessage) => {
+                        ctx.session.sendMessage = sendMessage.message_id;
+                    });
+
+                    return ctx.wizard.next()
+                } else if (req.status === 400) {
+                    await ctx.reply('⚠️ <b>Произошла ошибка!</b>\nНе удалось обработать запрос. Попробуйте снова немного позже.', {
+                        parse_mode: 'HTML',
+                        reply_markup: {
+                            inline_keyboard: [
+                                [
+                                    {
+                                        text: '🚪 Выйти',
+                                        callback_data: 'exit'
+                                    }
+                                ]
+                            ]
+                        }
+                    }).then((sendMessage) => {
+                        ctx.session.sendMessage = sendMessage.message_id;
+                    });
+
+                    return ctx.wizard.next();
+                }
+
+                const reward = req.data.message;
+
+                const formatNumberCoin = formatNumber(reward.coins);
+
+                let message =
+                    `📅 День ${reward.day}\n
+💠 Гемы: <b>${formatNumberCoin}</b>\n`
+
+                let line = '';
+
+                if (reward.item) {
+                    let messageCase = '';
+
+                    if (typeof reward.item === 'object') {
+                        const parse = reward.item
+
+                        const days = parse.days;
+                        let daysWord = 'дней';
+
+                        if (days % 10 === 1 && days % 100 !== 11) {
+                            daysWord = 'день';
+                        } else if ([2, 3, 4].includes(days % 10) && ![12, 13, 14].includes(days % 100)) {
+                            daysWord = 'дня';
+                        }
+
+                        line += `⭐️ Премиум на ${days} ${daysWord}\n`;
+
+                        console.log('messageCase', messageCase);
+                    } else {
+                        switch (reward.item) {
+                            case 'Bronze':
+                                messageCase = "Бронзовый";
+                                break;
+                            case 'Silver':
+                                messageCase = "Серебрянный";
+                                break;
+                            case 'Gold':
+                                messageCase = "Золотой";
+                                break;
+                            case 'Platinum':
+                                messageCase = "Платиновый";
+                                break;
+                            case 'Mystery':
+                                messageCase = "Мистический";
+                                break;
+
+                        }
+
+                        if (reward.day === 10) {
+                            line += `📦 ${messageCase} кейс \n`
+                        } else {
+                            line += `📦 ${messageCase} кейс \n\n`;
+                        }
+                    }
+                }
+
+                message += line + "\n";
+
+                message += `🚀 Забирай награды каждый день и собирай стрик, чтобы открывать ещё больше наград!`;
+
+                await ctx.reply(message, {
+                    parse_mode: 'HTML',
+                    reply_markup: {
+                        inline_keyboard: [
+                            [
+
+                            ],
+                            [
+                                {
+                                    text: '🚪 Выйти',
+                                    callback_data: 'exit'
+                                }
+                            ]
+                        ]
+                    }
+                }).then((sendMessage) => {
+                    ctx.session.sendMessage = sendMessage.message_id;
+                });
+
+                return ctx.wizard.next()
+            }
+        }
+    },
+    async (ctx) => {
+        if (!ctx.callbackQuery) {
+            if (ctx.message !== undefined) {
+                if ('text' in ctx.message) {
+                    await handleCommand1(ctx);
+                }
+            }
+            return
+        }
+
+        if ("data" in ctx.callbackQuery) {
+            const message = ctx.callbackQuery.data;
+
+            const result = await deleteMssage(ctx);
+
+            if (!result) {
+                console.log('Ошибка в исправлении сообщения!');
+            }
+
+            if (message === "exit") {
+                return ctx.scene.enter('IntroductionRewardScenes')
+            }
+        }
+    }
+);
+
+
+export const rewardScenes = new Scenes.WizardScene<MyContext>('rewardScenes', async (ctx) => {
+    const url = process.env.URL;
+
+    const reqUser = await axios.get(`${url}/users/${ctx.from?.id}`, {
+        validateStatus: () => true
+    });
+
+    if (reqUser.status === 400) {
+        await ctx.reply('⚠️ <b>Пользователь не найден!</b>\nПопробуйте позже.', {
+            parse_mode: 'HTML',
+            reply_markup: {
+                inline_keyboard: [
+                    [
+                        {
+                            text: '🚪 Выйти',
+                            callback_data: 'exit'
+                        }
+                    ]
+                ]
+            }
+        }).then((sendMessage) => {
+            ctx.session.sendMessage = sendMessage.message_id;
+        });
+
+        return ctx.wizard.next()
+    }
+
+    const req = await axios.get(`${url}/strick/968500846?page=${ctx.session.rewardCount}`);
+
+    const rewards = req.data.message;
+
+
+    let message = `🎁 <b>Ежедневные награды для ${reqUser.data.message.premium ? 'премиум' : 'обычного'} пользователя</b>\n\n`;
+
+
+    for (const reward of rewards) {
+
+        const formatNumberCoin = formatNumber(reward.coins);
+
+        let line = `📅 День ${reward.day}\n💠 <b>${formatNumberCoin}</b> гемов\n🎲 Бесплатный кейс \n`;
+
+        if (reward.item) {
+            let messageCase = '';
+
+            if (reward.item.startsWith('{')) {
+                const parse = JSON.parse(reward.item);
+
+                const days = parse.days;
+                let daysWord = 'дней';
+
+                if (days % 10 === 1 && days % 100 !== 11) {
+                    daysWord = 'день';
+                } else if ([2, 3, 4].includes(days % 10) && ![12, 13, 14].includes(days % 100)) {
+                    daysWord = 'дня';
+                }
+
+                line += `⭐️ Премиум на ${days} ${daysWord}\n`;
+
+                console.log('messageCase', messageCase);
+            } else {
+                switch (reward.item) {
+                    case 'Bronze':
+                        messageCase = "Бронзовый";
+                        break;
+                    case 'Silver':
+                        messageCase = "Серебрянный";
+                        break;
+                    case 'Gold':
+                        messageCase = "Золотой";
+                        break;
+                    case 'Platinum':
+                        messageCase = "Платиновый";
+                        break;
+                    case 'Mystery':
+                        messageCase = "Мистический";
+                        break;
+
+                }
+
+                if (reward.day === 10) {
+                    line += `📦 ${messageCase} кейс \n`
+                } else {
+                    line += `📦 ${messageCase} кейс \n\n`;
+                }
+            }
+        }
+
+        message += line + "\n";
+    }
+
+    message += `🚀 Забирай награды каждый день и собирай стрик, чтобы открывать ещё больше наград!`;
+
+    let keyboard;
+
+    if (ctx.session.rewardCount === 1) {
+        keyboard = {
+            reply_markup: {
+                inline_keyboard: [
+                    [
+                        { text: "➡️", callback_data: `next-top` },
+                    ],
+                    [
+                        { text: '🚪 Выйти', callback_data: 'exit' }
+                    ]
+                ]
+            }
+        }
+    } else if (ctx.session.rewardCount === 10 || rewards.length < 10) {
+        keyboard = {
+            reply_markup: {
+                inline_keyboard: [
+                    [
+                        { text: "⬅️", callback_data: `back-top` }
+                    ],
+                    [
+                        { text: '🚪 Выйти', callback_data: 'exit' }
+                    ]
+                ]
+            }
+        }
+    } else {
+        keyboard = {
+            reply_markup: {
+                inline_keyboard: [
+                    [
+                        { text: "⬅️", callback_data: `back-top` },
+                        { text: "➡️", callback_data: `next-top` }
+                    ],
+                    [
+                        { text: '🚪 Выйти', callback_data: 'exit' }
+                    ]
+                ]
+            }
+        }
+    }
+
+    await ctx.reply(message, {
+        parse_mode: 'HTML',
+        ...keyboard
+    }).then((sendMessage) => {
+        ctx.session.sendMessage = sendMessage.message_id;
+    });
+
+    return ctx.wizard.next();
+}, async (ctx) => {
+    if (!ctx.callbackQuery) {
+        if (ctx.message !== undefined) {
+            if ('text' in ctx.message) {
+                await handleCommand1(ctx);
+            }
+        }
+        return
+    }
+
+    if ("data" in ctx.callbackQuery) {
+        const data = ctx.callbackQuery.data;
+
+        const result = await deleteMssage(ctx);
+
+        if (!result) {
+            console.log('Ошибка в исправлении сообщения!');
+        }
+
+        if (data === 'next-top') {
+            ctx.session.rewardCount = ctx.session.rewardCount + 1;
+            return ctx.scene.enter('rewardScenes')
+        } else if (data === 'back-top') {
+            ctx.session.rewardCount = ctx.session.rewardCount - 1;
+            return ctx.scene.enter('rewardScenes')
+        } else if (data === 'exit') {
+            return ctx.scene.enter('IntroductionRewardScenes');
+        }
+    }
+})
 
 export const editScene = new Scenes.WizardScene<MyContext>('editScene', async (ctx) => {
     const result = await editMessageFromGetAnket(ctx);
@@ -1230,31 +1671,31 @@ export const premiumSceneProfile = new Scenes.WizardScene<MyContext>('premiumSce
             inline_keyboard: [
                 [
                     {
-                        text: '⭐ Купить премиум на день 250 звезд',
+                        text: '⭐ Премиум на день за 125 вместо 250 звезд',
                         callback_data: 'prem_250'
                     }
                 ],
                 [
                     {
-                        text: '⭐ Купить премиум на неделю 500 звезд',
+                        text: '⭐ Премиум на неделю за 250 вместо 500 звезд',
                         callback_data: 'prem_500'
                     }
                 ],
                 [
                     {
-                        text: '⭐ Купить премиум на месяц 800 звезд',
+                        text: '⭐ Премиум на месяц за 400 вместо 800 звезд',
                         callback_data: 'prem_800'
                     }
                 ],
                 [
                     {
-                        text: '⭐ Купить премиум на день 8,000 звезд',
+                        text: '⭐ Премиум на день за 4000 вместо 8,000 звезд',
                         callback_data: 'prem_8000'
                     }
                 ],
                 [
                     {
-                        text: '💎 Купить премиум за 35,000 гемов',
+                        text: '💎 Премиум за 35,000 гемов',
                         callback_data: 'prem_35000_gems'
                     }
                 ],
@@ -1293,16 +1734,16 @@ export const premiumSceneProfile = new Scenes.WizardScene<MyContext>('premiumSce
 
         switch (message) {
             case 'prem_250':
-                await Payments(ctx, 250, 1);
+                await Payments(ctx, 125, 1);
                 break
             case 'prem_500':
-                await Payments(ctx, 500, 7);
+                await Payments(ctx, 250, 7);
                 break
             case 'prem_800':
-                await Payments(ctx, 800, 30);
+                await Payments(ctx, 400, 30);
                 break
             case 'prem_8000':
-                await Payments(ctx, 8000, 365);
+                await Payments(ctx, 4000, 365);
                 break
             case 'prem_35000_gems':
                 try {

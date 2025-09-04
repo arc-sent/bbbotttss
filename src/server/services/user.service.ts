@@ -86,6 +86,9 @@ export class UserService {
 
             const lengthUserTop = await this.prisma.userBot.count();
 
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+
             const createUser = await this.prisma.userBot.create({
                 data: {
                     name: body.name,
@@ -101,7 +104,8 @@ export class UserService {
                     top: lengthUserTop,
                     gender: body.gender,
                     searchGender: !body.gender,
-                    photoMiniApp: body.photoMiniApp
+                    photoMiniApp: body.photoMiniApp,
+                    lastVisit: yesterday
                 }
             });
             console.log("createUser")

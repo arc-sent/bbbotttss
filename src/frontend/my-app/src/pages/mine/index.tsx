@@ -74,6 +74,8 @@ export const Mine = () => {
         const newId = clickId + 1;
         setClickId(newId);
 
+        countRef.current += 1;
+
         setParticles((prev) => [
             ...prev,
             {
@@ -243,30 +245,34 @@ export const Mine = () => {
     }, [])
 
     useEffect(() => {
-        const interval = setInterval(async () => {
-            if (countRef.current > 0 && id) {
-                try {
-                    const updateAmount = await axios.put(`${url}/mine/click/${id}`,
-                        {
-                            count: countRef.current
-                        },
-                        {
-                            validateStatus: () => true
-                        });
+        if (!id) return;
 
-                    if ([400, 404, 500].includes(updateAmount.status)) {
-                        modalErrorСhallenge(updateAmount.data.message)
+        const interval = setInterval(() => {
+            const sendClicks = async () => {
+                if (countRef.current <= 0) return;
+
+                try {
+                    const response = await axios.put(
+                        `${url}/mine/click/${id}`,
+                        { count: countRef.current },
+                        { validateStatus: () => true }
+                    );
+
+                    if ([400, 404, 500].includes(response.status)) {
+                        modalErrorСhallenge(response.data.message);
                     }
 
                     countRef.current = 0;
                 } catch (err) {
                     console.error(err);
                 }
-            }
-        }, 2000);
+            };
+
+            sendClicks();
+        }, 1500);
 
         return () => clearInterval(interval);
-    }, []);
+    }, [id, url]);
 
     useEffect(() => {
         const dataMineHandle = async () => {
@@ -284,8 +290,12 @@ export const Mine = () => {
             setReward(reqMine.data.message.reward);
         }
 
-        dataMineHandle()
-    }, [])
+        if (id) {
+            dataMineHandle();
+        }
+
+        // dataMineHandle()
+    }, [id, url])
 
     useEffect(() => {
         if (typeof dataUser === "string") return;

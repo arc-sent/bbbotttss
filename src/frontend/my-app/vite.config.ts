@@ -7,7 +7,7 @@ export default defineConfig({
   server: {
     allowedHosts: [
       'nexycon.duckdns.org',
-      '0f9bae315e86.ngrok-free.app'
+      '7aad0d7e9ead.ngrok-free.app'
     ]
   }
 })

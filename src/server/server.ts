@@ -87,6 +87,11 @@ const main = async () => {
     res.status(200).json({ message: 'Обновалние' })
   });
 
+  app.post('/test4', async (req, res) => {
+    const resultDeleteChanelsInSearch = await UpdateCountClick();
+    res.status(200).json({ message: 'Обновалние' })
+  });
+
   app.post('/test3', async (req, res) => {
     const now = new Date();
 

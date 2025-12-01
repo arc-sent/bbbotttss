@@ -248,6 +248,8 @@ export const miniAppScene = new Scenes.WizardScene<MyContext>('miniAppScene', as
         }).then((sendMessage) => {
             ctx.session.sendMessage = sendMessage.message_id;
         });
+
+        
     } else {
         await ctx.reply(
             "📷 Чтобы воспользоваться мини-приложением, добавьте фотографию в анкету с помощью кнопки ниже.",

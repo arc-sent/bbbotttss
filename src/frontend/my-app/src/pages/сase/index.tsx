@@ -6,7 +6,7 @@ import { DislikeIcons, GemsIcons, LikeIcons } from "../../global/icons";
 import type { UserData, Statistic, Cases } from "../../global/interfaces";
 import axios from "axios";
 import { SpinLoading } from "../../global/spin";
-import { CasesCard } from "./cardCases";
+import { CasesCard } from "./section/card/cardCases";
 import { typeCаrdFn } from '../../global/handle';
 
 export const Case = () => {
@@ -97,14 +97,6 @@ export const Case = () => {
         if (typeof dataUser === "string") return;
 
         setIconsStatistick([
-            {
-                text: formatNumber(dataUser.like),
-                icon: LikeIcons
-            },
-            {
-                text: formatNumber(dataUser.dislike),
-                icon: DislikeIcons
-            },
             {
                 text: formatNumber(dataUser.coin),
                 icon: GemsIcons

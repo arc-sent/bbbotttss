@@ -46,3 +46,24 @@ export interface Cases {
   type: string,
   typeCase: string
 }
+
+interface Updates {
+  lvl: number;
+  amount: number
+}
+
+export interface MineMessage {
+  hitClick: Updates,
+  autoClick: Updates,
+  luckClick: Updates,
+  maxClick: number,
+}
+
+export type Particle = {
+  id: number;
+  x: number;
+  y: number;
+  rotate: number;
+  scale: number;
+  duration: number;
+};

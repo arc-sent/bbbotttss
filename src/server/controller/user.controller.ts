@@ -24,7 +24,7 @@ export class UserController {
                 throw new Error(`${reqServices.message}`);
             }
 
-            res.status(200).json({ message: reqServices.message })
+            res.status(200).json({ coin: reqServices.coin, message: reqServices.message })
         } catch (err) {
             if (err instanceof Error) {
                 res.status(400).json({ message: err.message })

@@ -1,5 +1,5 @@
 import { useLocation, Link, Outlet } from "react-router-dom";
-import { ProfileIcons, SearchIcons, LikeIcons2, MatchIcons, TopIcons, CaseIcons } from "../global/icons";
+import { ProfileIcons, SearchIcons, LikeIcons2, MatchIcons, TopIcons, CaseIcons, MineIcon } from "../global/icons";
 
 const LinkUp = [
     {
@@ -34,6 +34,11 @@ const LinkDown = [
         text: 'Кейсы',
         image: CaseIcons,
         link: '/case'
+    },
+    {
+        text: 'Шахта',
+        image: MineIcon,
+        link: '/mine'
     }
 ]
 

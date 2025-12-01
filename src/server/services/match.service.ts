@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import { BodyLike } from "../interfaces/metch.interface";
 import { MatchServiceReal } from "./match.real.service";
 import { redis } from "../server";
+import { updateLastClaim } from "./check.service";
 dotenv.config();
 
 type ProfileIdsResult = { idprofiles: string[] | null }[];
@@ -35,6 +36,8 @@ export class MatchService {
             if (!findUser) {
                 throw new Error('Ошибка в получении юзера')
             }
+
+            await updateLastClaim(id, findUser.lastClaim);
 
             const lon = findUser.long;
             const lat = findUser.lat;
@@ -188,11 +191,11 @@ FROM (
                     console.log(addPendingProfile)
                 }
 
-                const result =  await axios.post(`https://api.telegram.org/bot${process.env.TELEG_TOKEN}/sendMessage`, {
+                const result = await axios.post(`https://api.telegram.org/bot${process.env.TELEG_TOKEN}/sendMessage`, {
                     chat_id: id,
                     text: `<b>🔥 Кто-то заинтересовался вашей анкетой!</b>\n\nПерейдите в меню <b>"❤️ Лайки"</b>, чтобы увидеть, кто проявил интерес к вашей анкете!`,
                     parse_mode: "HTML"
-                } , {
+                }, {
                     validateStatus: () => true
                 });
 

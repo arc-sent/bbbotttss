@@ -10,13 +10,11 @@ import { regScene } from "./commands/reg";
 import { ReportScene } from './commands/report';
 import Redis from "ioredis";
 import axios from "axios";
-import { addChanelsScene, adminScene, advertisemenScene, advertisementInSearch, banScene, chanelsScene, createAdvertisementScenes, deleteAdvertisementScenes, deleteChanelsScene, getAdvertisementScenes, premiumSceneAdmin, sessionUser, unbanScene } from "./commands/admin";
+import { addChanelsScene, adminScene, advertisemenScene, advertisementInSearch, banScene, chanelsScene, createAdvertisementScenes, deleteAdvertisementScenes, deleteChanelsScene, getAdvertisementScenes, premiumSceneAdmin, sessionUser, StatistickScenes, unbanScene } from "./commands/admin";
 import { checkoutQuery } from "./payments/checkoutQuery";
 import { successfulPayment } from "./payments/successfulPayment";
 import { caseBronzaScene, caseEveryDayScene, caseGoldScene, caseMysteryScene, casePlatinumScene, caseShopScene, caseSilverScene } from './handlers/commands/case';
 import { topScenes } from './commands/top';
-import { Markup } from 'telegraf';
-import { inlineKeyboard } from 'telegraf/typings/markup';
 import { editMessage as editMessageFromGetAnket } from './handlers/search/getAnket';
 
 dotenv.config();
@@ -136,6 +134,7 @@ stage.register(editPhotoInAnket);
 stage.register(miniAppScene);
 stage.register(rewardScenes);
 stage.register(IntroductionRewardScenes);
+stage.register(StatistickScenes);
 
 const updateMessage = async (ctx: any) => {
   if (ctx.session.sendMessage) {

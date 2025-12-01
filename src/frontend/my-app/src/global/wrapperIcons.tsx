@@ -8,7 +8,6 @@ type propsWrapperIcons = {
 
 export const WrapperIcons = ({ iconsStatistick, type }: propsWrapperIcons) => {
 
-
     return (
         <>
             {
@@ -19,7 +18,7 @@ export const WrapperIcons = ({ iconsStatistick, type }: propsWrapperIcons) => {
                     </div>
                     :
 
-                    <div className="flex justify-center gap-[38px] items-center">
+                    <div className="flex justify-center gap-[38px] items-center mb-[10px]">
                         {
                             iconsStatistick?.map(item => {
                                 const Icon = item.icon;

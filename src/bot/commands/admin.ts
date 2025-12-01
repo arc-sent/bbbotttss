@@ -6,6 +6,7 @@ import { formatText, handleCommand1, formatNumber, getTopIcon } from '../handler
 import { checkSubscriptionMiddleware } from '..';
 import { PhotoSize } from 'telegraf/typings/core/types/typegram';
 import { editMessage as editMessageFromGetAnket } from '../handlers/search/getAnket';
+import sharp from 'sharp';
 
 export const adminScene = new Scenes.WizardScene<MyContext>('adminScene', async (ctx) => {
     try {
@@ -44,6 +45,7 @@ export const adminScene = new Scenes.WizardScene<MyContext>('adminScene', async 
             [{ text: 'Создать объявление', callback_data: 'create_announcement' }],
             [{ text: 'Подписка на каналы', callback_data: 'subscription_chanels' }],
             [{ text: 'Реклама в ленте', callback_data: 'search_chanels' }],
+            [{ text: 'Статистика', callback_data: 'statistick' }],
         ];
 
         await ctx.reply(adminMessage, {
@@ -88,6 +90,9 @@ export const adminScene = new Scenes.WizardScene<MyContext>('adminScene', async 
 
             case 'search_chanels':
                 return ctx.scene.enter('advertisementInSearch');
+
+            case 'statistick':
+                return ctx.scene.enter('StatistickScenes');
 
             default:
                 break
@@ -2140,6 +2145,48 @@ export const getAdvertisementScenes = new Scenes.WizardScene<MyContext>('getAdve
         }
     }
 });
+
+export const StatistickScenes = new Scenes.WizardScene<MyContext>(
+    'StatistickScenes',
+    async (ctx) => {
+        const url = process.env.URL;
+
+        const req = await axios.get(`${url}/statistick`, {
+            validateStatus: () => true
+        });
+
+        if (req.status === 400) {
+            await ctx.reply('Произошла ошибка');
+            return;
+        }
+
+        const data = req.data;
+
+        const barBuffer = Buffer.from(data.barBuffer.data);
+        const lineBuffer = Buffer.from(data.lineBuffer.data);
+
+        const combinedBuffer = await sharp({
+            create: {
+                width: 1600,
+                height: 600,
+                channels: 4,
+                background: 'white'
+            }
+        })
+            .composite([
+                { input: barBuffer, top: 0, left: 0 },
+                { input: lineBuffer, top: 0, left: 800 }
+            ])
+            .png()
+            .toBuffer();
+
+        await ctx.replyWithPhoto({ source: combinedBuffer }, {
+            caption: `📊 Статистика пользователей:\nПоследний визит: ${data.claim}\nВизит шахты: ${data.mine}\nЕжедневка: ${data.reward}`
+        });
+
+        return ctx.scene.leave();
+    }
+);
 
 function isValidURL(text: string): boolean {
     const urlRegex = /^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,6}(\/[^\s]*)?$/i;

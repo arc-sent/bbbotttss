@@ -6,7 +6,8 @@ export default defineConfig({
   plugins: [react()],
   server: {
     allowedHosts: [
-      'nexycon.duckdns.org'
+      'nexycon.duckdns.org',
+      '0f9bae315e86.ngrok-free.app'
     ]
   }
 })

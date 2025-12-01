@@ -1,7 +1,7 @@
-import { PrismaClient } from "@prisma/client";
 import { User, UserPATH, PremiumUser, BodyStatistics, BodyGems, BodyCase } from "../interfaces/user.interface";
 import axios from "axios";
 import prisma from "../prisma";
+import { updateLastClaim } from "./check.service";
 
 export class UserService {
     private prisma;
@@ -20,7 +20,9 @@ export class UserService {
                 throw new Error('Error in get user:' + findUser);
             }
 
-            return { message: findUser, status: 200 }
+            await updateLastClaim(id, findUser.lastClaim);
+
+            return { coin: findUser.coin, message: findUser, status: 200 }
         } catch (err) {
             if (err instanceof Error) {
                 return { message: `Error: ${err.message}`, status: 400 }
@@ -210,73 +212,6 @@ export class UserService {
         }
     }
 
-    // async PREMIUM(body: PremiumUser, id: string) {
-    //     try {
-    //         let updateUser;
-
-    //         if (!body.premium) {
-    //             updateUser = await this.prisma.userBot.update({
-    //                 where: { id: id }, data: {
-    //                     premium: false,
-    //                     premiumTime: null
-    //                 }
-    //             });
-    //         } else {
-    //             const currentTime = new Date();
-
-    //             const userPremium = await this.prisma.userBot.findFirst({
-    //                 where: { id: id },
-    //                 select: {
-    //                     premium: true,
-    //                     premiumTime: true
-    //                 }
-    //             });
-
-    //             if (!userPremium) {
-    //                 throw new Error('Ошибка в получении юзера при подветрежнии премиумма')
-    //             }
-
-    //             if (body.days == undefined) {
-    //                 throw new Error('Ошибка в получении дней для создания премиума');
-    //             }
-
-    //             let expiryTime;
-
-    //             if (userPremium.premium) {
-    //                 if (userPremium.premiumTime) {
-    //                     expiryTime = new Date(userPremium.premiumTime.getTime() + body.days * 24 * 60 * 60 * 1000);
-    //                 } else {
-    //                     expiryTime = new Date(
-    //                         Date.now() + body.days * 24 * 60 * 60 * 1000
-    //                     );
-    //                 }
-
-    //             } else {
-    //                 expiryTime = new Date(currentTime.getTime() + body.days * 24 * 60 * 60 * 1000);
-    //             }
-
-    //             updateUser = await this.prisma.userBot.update({
-    //                 where: { id: id }, data: {
-    //                     premium: true,
-    //                     premiumTime: expiryTime
-    //                 }
-    //             });
-    //         }
-
-    //         if (!updateUser) {
-    //             throw new Error('Ошибка в обновлении статуса премиума у юзера');
-    //         }
-
-    //         return { message: updateUser, status: 200 }
-    //     } catch (err) {
-    //         if (err instanceof Error) {
-    //             return { message: `Error: ${err.message}`, status: 400 }
-    //         } else {
-    //             return { message: `Invalid Error: ${err}`, status: 400 }
-    //         }
-    //     }
-    // }
-
     async PREMIUM(body: PremiumUser, id: string) {
         try {
             let updateUser;
@@ -335,7 +270,6 @@ export class UserService {
             }
         }
     }
-
 
     async STATISTICS(id: string, body: BodyStatistics) {
         let updateStatistics;
@@ -418,10 +352,15 @@ export class UserService {
         try {
             const { caseType, action } = body;
 
+            console.log('caseType', caseType);
+            console.log('action', action);
+
             const user = await this.prisma.userBot.findFirst({
                 where: { id: id },
                 select: { [caseType]: true },
             }) as any;
+
+            console.log('user', user);
 
             if (!user) {
                 throw new Error("Пользователь не найден");
@@ -431,6 +370,8 @@ export class UserService {
                 throw new Error('Нельзя уменьшить ниже 0')
             }
 
+            console.log('action', action);
+
             const updateData: Record<string, any> = {};
             updateData[caseType] = action === "increment" ? { increment: 1 } : { decrement: 1 };
 
@@ -438,6 +379,8 @@ export class UserService {
                 where: { id: id },
                 data: updateData,
             });
+
+            console.log('updatedUser', updatedUser);
 
             return { message: "Кейс обновлён", status: 200 };
         } catch (err) {

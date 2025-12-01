@@ -1,5 +1,6 @@
 import prisma from "../prisma";
 import { BodyLike } from "../interfaces/metch.interface";
+import { updateLastClaim } from "./check.service";
 
 export class MatchServiceReal {
     private prisma;
@@ -14,6 +15,8 @@ export class MatchServiceReal {
                     metching: true
                 }
             });
+
+            await updateLastClaim(id, findUser.lastClaim);
 
             if (!findUser) {
                 throw new Error('Ошибка в получении юзера!');

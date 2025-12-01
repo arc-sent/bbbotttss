@@ -11,6 +11,7 @@ export class StrickService {
         try {
             const user = await this.prisma.userBot.findFirst({ where: { id: id } });
 
+
             if (!user) {
                 return { message: 'Пользователь не найден', status: 404 }
             }

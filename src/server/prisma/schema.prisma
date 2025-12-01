@@ -60,7 +60,18 @@ model UserBot {
   viewed ViewedProfile[]
   photoMiniApp String @default("")
   strick Int @default(0)
-  lastVisit DateTime @default(now())
+
+  hitClick Int @default(1)
+  autoClick Int @default(1)
+  luckClick Int @default(0)
+  maxClick Int @default(2000)
+
+  lastClaim DateTime @default(now()) // последний визит
+  startClaim DateTime?
+  lastVisitMine DateTime @default(now()) // последний визит шахты
+  lastVisit DateTime @default(now()) // ежедневка
+
+  reminderDate DateTime @default(now())
 }
 
 model Payments {
@@ -107,7 +118,6 @@ model Advertisement {
   due  DateTime @default(dbgenerated("(NOW() + INTERVAL '1 day')"))
 }
 
-
 model ViewedProfile {
   id          Int      @id @default(autoincrement())
   userId      String   
@@ -121,4 +131,12 @@ model Reward {
   type      String
   coins     Int
   item      String
+}
+
+model Statistics {
+  id        Int     @id @default(autoincrement())
+  date       DateTime
+  claim Int // последний визит
+  mine Int // последний визит шахты
+  reward Int // ежедневка
 }

@@ -1,0 +1,16 @@
+-- AlterTable
+ALTER TABLE "Advertisement" ALTER COLUMN "due" SET DEFAULT (NOW() + INTERVAL '1 day');
+
+-- AlterTable
+ALTER TABLE "UserBot" ALTER COLUMN "location" SET DEFAULT ST_SetSRID(ST_MakePoint(0, 0), 4326);
+
+-- CreateTable
+CREATE TABLE "Statistics" (
+    "id" SERIAL NOT NULL,
+    "day" TIMESTAMP(3) NOT NULL,
+    "claim" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "mine" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "reward" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "Statistics_pkey" PRIMARY KEY ("id")
+);

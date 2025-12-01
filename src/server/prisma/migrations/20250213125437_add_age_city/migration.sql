@@ -10,7 +10,7 @@
 
 */
 -- AlterTable
--- CREATE EXTENSION postgis;
+CREATE EXTENSION postgis;
 
 ALTER TABLE "UserBot" ADD COLUMN     "age" INTEGER NOT NULL,
 ADD COLUMN     "city" TEXT NOT NULL,

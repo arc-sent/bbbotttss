@@ -7,6 +7,7 @@ import { Like } from './pages/likes';
 import { Match } from './pages/match';
 import { Top } from './pages/Top';
 import { Case } from './pages/сase';
+import { Mine } from './pages/mine';
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
         <Route path='/match' element={<Match />} />
         <Route path='/top' element={<Top />} />
         <Route path='/case' element={<Case />} />
+        <Route path='/mine' element={<Mine />} />
       </Route>
     </Routes>
   )

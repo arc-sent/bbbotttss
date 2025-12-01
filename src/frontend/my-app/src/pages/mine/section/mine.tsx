@@ -1,6 +1,5 @@
 import { shadowClasses } from "../../../global/handle"
 import { bgClasses } from "../../../global/handle"
-import { borderClasses, titleClasses } from "../../../global/handle"
 import TrolleyClick from "./trolley";
 import type { Particle } from "../../../global/interfaces";
 import type { JSX } from "react";

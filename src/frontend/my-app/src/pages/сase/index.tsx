@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useTelegram } from "../../hooks/useTelegram";
 import { HeaderProfile } from "../profile/header";
 import { formatNumber } from "../../global/handle";
-import { DislikeIcons, GemsIcons, LikeIcons } from "../../global/icons";
+import { GemsIcons } from "../../global/icons";
 import type { UserData, Statistic, Cases } from "../../global/interfaces";
 import axios from "axios";
 import { SpinLoading } from "../../global/spin";

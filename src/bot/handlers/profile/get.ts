@@ -238,7 +238,7 @@ export const miniAppScene = new Scenes.WizardScene<MyContext>('miniAppScene', as
                         {
                             text: '🚀 Открыть мини-приложение',
                             web_app: {
-                                url: "https://0f9bae315e86.ngrok-free.app"
+                                url: "https://nexycon.duckdns.org"
                             }
 
                         }
@@ -248,8 +248,6 @@ export const miniAppScene = new Scenes.WizardScene<MyContext>('miniAppScene', as
         }).then((sendMessage) => {
             ctx.session.sendMessage = sendMessage.message_id;
         });
-
-        //https://nexycon.duckdns.org
     } else {
         await ctx.reply(
             "📷 Чтобы воспользоваться мини-приложением, добавьте фотографию в анкету с помощью кнопки ниже.",

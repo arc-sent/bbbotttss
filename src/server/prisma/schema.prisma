@@ -64,7 +64,7 @@ model UserBot {
   hitClick Int @default(1)
   autoClick Int @default(1)
   luckClick Int @default(0)
-  maxClick Int @default(2000)
+  maxClick Int @default(200)
 
   lastClaim DateTime @default(now()) // последний визит
   startClaim DateTime?

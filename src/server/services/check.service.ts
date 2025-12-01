@@ -112,6 +112,14 @@ export async function updateTop() {
     }
 }
 
+export async function UpdateCountClick() {
+    await prisma.userBot.updateMany({
+        data: {
+            maxClick: 200
+        }
+    });
+}
+
 // export async function updateTop() {
 //     const prisma = new PrismaClient();
 

@@ -7,7 +7,7 @@ import { MatchRealRouter } from './router/match.real.router';
 import { ReportedRouter } from './router/reported.router';
 import Redis from 'ioredis';
 import { PaymentsRouter } from './router/payments.router';
-import { checkPremium, deleteUserInteractions, reminder, searchViewed, sendMessageStatistick, StatistickUpdate, updateTop } from './services/check.service';
+import { checkPremium, deleteUserInteractions, reminder, searchViewed, sendMessageStatistick, StatistickUpdate, UpdateCountClick, updateTop } from './services/check.service';
 import cron from 'node-cron';
 import { ChanelsRouter } from './router/chanels.router';
 import { AdvertisementRouter } from './router/advertisement.router';
@@ -41,7 +41,6 @@ const main = async () => {
   app.use(bot.webhookCallback('/webhook'))
 
   app.use('/users', UserRouter);
-
   app.use('/match', MatchRouter);
   app.use('/likes', LikesRouter);
   app.use('/matchReal', MatchRealRouter);
@@ -116,6 +115,8 @@ const main = async () => {
 
     const resultDeleteChanelsInSearch = await deleteChanelsInSearch();
     console.log(resultDeleteChanelsInSearch.message);
+
+    await UpdateCountClick()
   });
 
   cron.schedule('0 */6 * * *', async () => {

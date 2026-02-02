@@ -7,6 +7,7 @@ import { checkSubscriptionMiddleware } from '..';
 import { PhotoSize } from 'telegraf/typings/core/types/typegram';
 import { editMessage as editMessageFromGetAnket } from '../handlers/search/getAnket';
 import sharp from 'sharp';
+import { deleteMssage } from '../handlers/search/getAnket';
 
 export const adminScene = new Scenes.WizardScene<MyContext>('adminScene', async (ctx) => {
     try {
@@ -39,7 +40,6 @@ export const adminScene = new Scenes.WizardScene<MyContext>('adminScene', async 
 ———————————————  
  `;
 
-
         const adminButtons = [
             [{ text: 'Ввести ID пользователя', callback_data: 'enter_user_id' }],
             [{ text: 'Создать объявление', callback_data: 'create_announcement' }],
@@ -53,6 +53,8 @@ export const adminScene = new Scenes.WizardScene<MyContext>('adminScene', async 
             reply_markup: {
                 inline_keyboard: adminButtons
             }
+        }).then((sendMessage) => {
+            ctx.session.sendMessage = sendMessage.message_id;
         });
 
 
@@ -76,6 +78,7 @@ export const adminScene = new Scenes.WizardScene<MyContext>('adminScene', async 
     }
 
     if ('data' in ctx.callbackQuery) {
+        const deleteMessage = await deleteMssage(ctx);
         const message = ctx.callbackQuery.data;
 
         switch (message) {
@@ -287,7 +290,23 @@ export const premiumSceneAdmin = new Scenes.WizardScene<MyContext>('premiumScene
 });
 
 export const sessionUser = new Scenes.WizardScene<MyContext>('sessionUser', async (ctx) => {
-    await ctx.reply('🔍 Пожалуйста, введите <b>User ID</b> пользователя для получения информации и выполнения действий.', { parse_mode: 'HTML' });
+    await ctx.reply(
+        '🔍 Пожалуйста, введите <b>User ID</b> пользователя для получения информации и выполнения действий.',
+        {
+            parse_mode: 'HTML',
+            reply_markup: {
+                inline_keyboard: [
+                    [
+                        {
+                            text: 'Назад',
+                            callback_data: 'exit'
+                        }
+                    ]
+                ]
+            }
+        }).then((sendMessage) => {
+            ctx.session.sendMessage = sendMessage.message_id;
+        });
 
     return ctx.wizard.next();
 }, async (ctx) => {
@@ -295,6 +314,7 @@ export const sessionUser = new Scenes.WizardScene<MyContext>('sessionUser', asyn
         if (ctx.message !== undefined) {
             if ('text' in ctx.message) {
                 const message = ctx.message?.text;
+                const deleteMessage = await deleteMssage(ctx);
 
                 if (ctx.session.sendMessage) {
                     const result = await editMessageFromGetAnket(ctx);
@@ -426,6 +446,20 @@ ${userData.searchGender ? '👱🏻‍♀️' : '👱🏻'} <b>Пол поиск
         }
         return
     }
+
+    if ("data" in ctx.callbackQuery) {
+        const message = ctx.callbackQuery.data;
+
+        const result = await deleteMssage(ctx);
+
+        if (!result) {
+            console.log('Ошибка в исправлении сообщения!');
+        }
+
+        if (message === "exit") {
+            return ctx.scene.enter('adminScene')
+        }
+    }
 }, async (ctx) => {
     if (!ctx.callbackQuery) {
         if (ctx.message !== undefined) {
@@ -464,14 +498,16 @@ export const advertisemenScene = new Scenes.WizardScene<MyContext>('advertisemen
                 inline_keyboard: [
                     [
                         {
-                            text: 'Выйти с создания обявления',
-                            callback_data: 'exit-advertisemen'
+                            text: 'Назад',
+                            callback_data: 'exit'
                         }
                     ]
                 ]
             }
         }
-    );
+    ).then((sendMessage) => {
+        ctx.session.sendMessage = sendMessage.message_id;
+    });
 
     return ctx.wizard.next();
 
@@ -645,7 +681,8 @@ export const advertisemenScene = new Scenes.WizardScene<MyContext>('advertisemen
     }
 
     if ('data' in ctx.callbackQuery) {
-        if (ctx.callbackQuery.data === 'exit-advertisemen') {
+        if (ctx.callbackQuery.data === 'exit') {
+            const deleteMessage = await deleteMssage(ctx);
             ctx.scene.enter('adminScene');
         }
     }
@@ -671,11 +708,19 @@ export const chanelsScene = new Scenes.WizardScene<MyContext>('chanelsScene', as
                             text: 'Удалить',
                             callback_data: 'delete_chanels'
                         }
+                    ],
+                    [
+                        {
+                            text: 'Назад',
+                            callback_data: 'exit'
+                        }
                     ]
                 ]
             }
         }
-    );
+    ).then((sendMessage) => {
+        ctx.session.sendMessage = sendMessage.message_id;
+    });
 
 
     return ctx.wizard.next();
@@ -698,6 +743,10 @@ export const chanelsScene = new Scenes.WizardScene<MyContext>('chanelsScene', as
 
             case 'delete_chanels':
                 return ctx.scene.enter('deleteChanelsScene');
+
+            case 'exit':
+                const deleteMessage = await deleteMssage(ctx);
+                return ctx.scene.enter('adminScene');
 
             default:
                 break
@@ -915,7 +964,9 @@ export const deleteChanelsScene = new Scenes.WizardScene<MyContext>('deleteChane
                 ]
             }
         }
-    );
+    ).then((sendMessage) => {
+        ctx.session.sendMessage = sendMessage.message_id;
+    });
 
 
     return ctx.wizard.next();
@@ -1123,11 +1174,19 @@ export const advertisementInSearch = new Scenes.WizardScene<MyContext>('advertis
                             text: 'Удалить рекламу',
                             callback_data: 'delete_advertisement'
                         }
+                    ],
+                    [
+                        {
+                            text: 'Назад',
+                            callback_data: 'exit'
+                        }
                     ]
                 ]
             }
         }
-    );
+    ).then((sendMessage) => {
+        ctx.session.sendMessage = sendMessage.message_id;
+    });
 
     return ctx.wizard.next();
 }, async (ctx) => {
@@ -1152,6 +1211,13 @@ export const advertisementInSearch = new Scenes.WizardScene<MyContext>('advertis
 
             case 'delete_advertisement':
                 return ctx.scene.enter('deleteAdvertisementScenes');
+
+            case 'delete_advertisement':
+                return ctx.scene.enter('deleteAdvertisementScenes');
+
+            case 'exit':
+                const deleteMessage = await deleteMssage(ctx);
+                return ctx.scene.enter('adminScene');
 
             default:
                 await ctx.reply(

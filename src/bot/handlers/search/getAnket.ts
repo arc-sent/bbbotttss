@@ -306,7 +306,7 @@ ${profile.gender ? '👱🏻‍♀️' : '👱🏻'} <b>Имя:</b> ${profile.na
                             }
                         }).then((sendMessage) => {
                             ctx.session.sendMessage = sendMessage.message_id;
-                        });;
+                        });
                     }
 
                     return ctx.wizard.next();

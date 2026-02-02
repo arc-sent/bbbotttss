@@ -12,7 +12,7 @@
   "dependencies": {
     "@ant-design/icons": "^6.0.0",
     "@twa-dev/sdk": "^8.0.2",
-    "antd": "^5.26.3",
+    "antd": "5.13.2",
     "axios": "^1.9.0",
     "framer-motion": "^12.23.0",
     "react": "^19.1.0",

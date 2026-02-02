@@ -9,5 +9,8 @@ export default defineConfig({
       'nexycon.duckdns.org',
       '7aad0d7e9ead.ngrok-free.app'
     ]
+  },
+  optimizeDeps: {
+    include: ['antd']
   }
 })

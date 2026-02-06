@@ -1,4 +1,4 @@
-import { CaseModalStars, GemsModal } from '../../../сase/section/icons';
+import { CaseModalStars, GemsModal } from '../../../case/section/icons';
 import { Modal } from "../../../../global/modal";
 import 'antd/dist/reset.css';
 import { textClasses, titleClasses, borderClasses } from "../../../../global/handle";

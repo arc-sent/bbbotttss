@@ -6,7 +6,7 @@ import { Search } from './pages/search';
 import { Like } from './pages/likes';
 import { Match } from './pages/match';
 import { Top } from './pages/Top';
-import { Case } from './pages/сase';
+import { Case } from './pages/case';
 import { Mine } from './pages/mine';
 
 function App() {

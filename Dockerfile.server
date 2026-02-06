@@ -1,23 +1,50 @@
-FROM node:18-alpine
+# FROM node:18-alpine
+
+# WORKDIR /app
+
+# RUN apk add --no-cache \
+#   python3 \
+#   make \
+#   gcc \
+#   g++ \
+#   libc-dev \
+#   cairo-dev \
+#   pango-dev \
+#   libpng-dev \
+#   jpeg-dev \
+#   giflib-dev
+
+# COPY package*.json ./
+# RUN npm install
+
+# RUN npm install typescript
+
+# COPY . .
+
+# RUN rm -rf src/frontend
+
+# RUN npm run build
+
+# RUN npx prisma generate --schema=src/server/prisma/schema.prisma
+
+# CMD ["sh", "-c", "cd src/server && npx prisma migrate deploy && npm run server:docker"]
+
+FROM node:18-bullseye
 
 WORKDIR /app
 
-RUN apk add --no-cache \
-  python3 \
-  make \
-  gcc \
-  g++ \
-  libc-dev \
-  cairo-dev \
-  pango-dev \
-  libpng-dev \
-  jpeg-dev \
-  giflib-dev
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    python3 \
+    libcairo2-dev \
+    libpango1.0-dev \
+    libjpeg-dev \
+    libgif-dev \
+    libpng-dev \
+    && rm -rf /var/lib/apt/lists/*
 
 COPY package*.json ./
 RUN npm install
-
-RUN npm install typescript
 
 COPY . .
 
@@ -28,5 +55,3 @@ RUN npm run build
 RUN npx prisma generate --schema=src/server/prisma/schema.prisma
 
 CMD ["sh", "-c", "cd src/server && npx prisma migrate deploy && npm run server:docker"]
-
-# CMD ["npm" , "run" , "server:docker"]

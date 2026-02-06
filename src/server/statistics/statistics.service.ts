@@ -12,6 +12,39 @@ export class StatistickService {
     async users() {
         const now = new Date();
 
+        const startOfDay = new Date(now);
+        startOfDay.setHours(0, 0, 0, 0);
+
+        const endOfDay = new Date(now);
+        endOfDay.setHours(23, 59, 59, 999);
+
+        const lastClaimReminder = await prisma.userBot.findMany({
+            where: {
+                lastClaim: {
+                    gte: startOfDay,
+                    lte: endOfDay
+                }
+            }
+        });
+
+        const lastVisitMineReminder = await prisma.userBot.findMany({
+            where: {
+                lastVisitMine: {
+                    gte: startOfDay,
+                    lte: endOfDay
+                }
+            }
+        });
+
+        const lastVisitReminder = await prisma.userBot.findMany({
+            where: {
+                lastVisit: {
+                    gte: startOfDay,
+                    lte: endOfDay
+                }
+            }
+        });
+
         const startOfWeek = new Date(now);
         const day = startOfWeek.getDay();
         const diff = day === 0 ? -6 : 1 - day;
@@ -22,20 +55,13 @@ export class StatistickService {
         endOfWeek.setDate(startOfWeek.getDate() + 7);
         endOfWeek.setHours(0, 0, 0, 0);
 
-        const lastClaimReminder = await prisma.userBot.findMany({
-            where: { lastClaim: { equals: now } }
-        });
-
-        const lastVisitMineReminder = await prisma.userBot.findMany({
-            where: { lastVisitMine: { equals: now } }
-        });
-
-        const lastVisitReminder = await prisma.userBot.findMany({
-            where: { lastVisit: { equals: now } }
-        });
-
         const statistics = await prisma.statistics.findMany({
-            where: { date: { gte: startOfWeek, lt: endOfWeek } },
+            where: {
+                date: {
+                    gte: startOfWeek,
+                    lt: endOfWeek
+                }
+            },
             orderBy: { date: 'asc' }
         });
 
@@ -53,21 +79,21 @@ export class StatistickService {
                     {
                         label: 'Последний визит (claim)',
                         data: statistics.map(s => s.claim),
-                        backgroundColor: '#5170DE', // насыщенный синий
+                        backgroundColor: '#5170DE',
                         borderColor: '#5170DE',
                         borderWidth: 2
                     },
                     {
                         label: 'Визит шахты (mine)',
                         data: statistics.map(s => s.mine),
-                        backgroundColor: '#87BEB5', // бирюзово-голубой
+                        backgroundColor: '#87BEB5',
                         borderColor: '#87BEB5',
                         borderWidth: 2
                     },
                     {
                         label: 'Ежедневка (reward)',
                         data: statistics.map(s => s.reward),
-                        backgroundColor: '#8792BE', // фиолетово-синий
+                        backgroundColor: '#8792BE',
                         borderColor: '#8792BE',
                         borderWidth: 2
                     }
@@ -142,7 +168,5 @@ export class StatistickService {
             lineBuffer
         };
     }
+
 }
-
-
-//QuickChart.io

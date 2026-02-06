@@ -34,7 +34,7 @@ services:
     env_file:
       - .env
     ports:
-      - "3000:3000"  # публичный порт для внешнего доступа
+      - "3000:3000"
     depends_on:
       - db
       - redis
@@ -44,13 +44,13 @@ services:
 
   frontend:
     build:
-      context: .
+      context: ./src/frontend/my-app
       dockerfile: Dockerfile.frontend
     container_name: frontend-container
     env_file:
-      - .env
+      - "./src/frontend/my-app/.env"
     ports:
-      - "4173:4173"  # публичный порт для внешнего доступа
+      - "4173:4173"
     depends_on:
       - server
     restart: always

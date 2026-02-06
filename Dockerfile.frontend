@@ -10,6 +10,8 @@ RUN npm install --save-dev @types/node
 
 COPY src/frontend/my-app/ ./
 
+RUN npx tsc --showConfig
+
 RUN npm run build
 
 CMD ["npx", "vite", "preview", "--host", "0.0.0.0", "--port", "4173"]
